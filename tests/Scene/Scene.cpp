@@ -18,109 +18,199 @@ TEST_CASE("Scene creates entities with default components", "[scene]")
 	REQUIRE(entity.HasComponent<Rod::IDComponent>());
 	REQUIRE(entity.HasComponent<Rod::TagComponent>());
 	REQUIRE(entity.HasComponent<Rod::TransformComponent>());
+}
+
+TEST_CASE("Unnamed entities receive a default name", "[scene]")
+{
+	Rod::Scene scene;
+	const auto entity = scene.CreateEntity();
+
 	REQUIRE(entity.GetName() == "Entity");
+}
+
+TEST_CASE("New entities have an identity transform", "[scene]")
+{
+	Rod::Scene scene;
+	const auto entity = scene.CreateEntity();
+
 	const auto& transform = entity.GetComponent<Rod::TransformComponent>();
 	REQUIRE(transform.Translation == glm::vec3(0.0f));
 	REQUIRE(transform.Rotation == glm::vec3(0.0f));
 	REQUIRE(transform.Scale == glm::vec3(1.0f));
 }
 
-TEST_CASE("Scene finds entities by UUID and name", "[scene]")
+TEST_CASE("Scene creates an entity with the requested UUID", "[scene]")
 {
 	Rod::Scene scene;
-	auto player = scene.CreateEntityWithUUID(Rod::UUID{1001}, "Player");
-	scene.CreateEntityWithUUID(Rod::UUID{1002}, "Enemy");
+	const auto entity = scene.CreateEntityWithUUID(Rod::UUID{1001});
 
-	REQUIRE(player.GetUUID() == Rod::UUID{1001});
-	REQUIRE(scene.FindEntityByUUID(Rod::UUID{1001}) == player);
-	REQUIRE(scene.FindEntityByName("Player") == player);
-	REQUIRE(!scene.FindEntityByUUID(Rod::UUID{9999}));
-	REQUIRE(!scene.FindEntityByName("Missing"));
+	REQUIRE(entity.GetUUID() == Rod::UUID{1001});
 }
 
-TEST_CASE("Scene owns entity identity", "[scene]")
+TEST_CASE("Scene finds entities by UUID", "[scene]")
 {
 	Rod::Scene scene;
-	const auto player = scene.CreateEntityWithUUID(Rod::UUID{1001}, "Player");
-	REQUIRE_THROWS_AS(scene.CreateEntityWithUUID(Rod::UUID{1001}), std::invalid_argument);
+	const auto player = scene.CreateEntityWithUUID(Rod::UUID{1001});
+	scene.CreateEntityWithUUID(Rod::UUID{1002});
 
+	REQUIRE(scene.FindEntityByUUID(Rod::UUID{1001}) == player);
+	REQUIRE_FALSE(scene.FindEntityByUUID(Rod::UUID{9999}));
+}
+
+TEST_CASE("Scene finds entities by name", "[scene]")
+{
+	Rod::Scene scene;
+	const auto player = scene.CreateEntity("Player");
+	scene.CreateEntity("Enemy");
+
+	REQUIRE(scene.FindEntityByName("Player") == player);
+	REQUIRE_FALSE(scene.FindEntityByName("Missing"));
+}
+
+TEST_CASE("Scene rejects duplicate entity UUIDs", "[scene]")
+{
+	Rod::Scene scene;
+	scene.CreateEntityWithUUID(Rod::UUID{1001});
+
+	REQUIRE_THROWS_AS(scene.CreateEntityWithUUID(Rod::UUID{1001}), std::invalid_argument);
+}
+
+TEST_CASE("Scene ignores destruction requests for foreign entities", "[scene]")
+{
+	Rod::Scene scene;
+	const auto local = scene.CreateEntity();
 	Rod::Scene other;
-	const auto foreign = other.CreateEntity("Foreign");
+	const auto foreign = other.CreateEntity();
+
 	scene.DestroyEntity(foreign);
-	REQUIRE(player);
+
+	REQUIRE(local);
 	REQUIRE(foreign);
 }
 
-TEST_CASE("Entity component lookup handles optional and removed components", "[scene]")
+TEST_CASE("Entity lookup returns the attached optional component", "[scene]")
 {
 	Rod::Scene scene;
 	auto entity = scene.CreateEntity();
-	REQUIRE_FALSE(entity.TryGetComponent<Rod::MeshComponent>());
 	auto& mesh = entity.AddComponent<Rod::MeshComponent>();
+
 	REQUIRE(entity.TryGetComponent<Rod::MeshComponent>() == &mesh);
-	entity.RemoveComponent<Rod::MeshComponent>();
+}
+
+TEST_CASE("Entity lookup returns null for an absent optional component", "[scene]")
+{
+	Rod::Scene scene;
+	auto entity = scene.CreateEntity();
+
 	REQUIRE_FALSE(entity.TryGetComponent<Rod::MeshComponent>());
+}
+
+TEST_CASE("Entity removal makes an optional component unavailable", "[scene]")
+{
+	Rod::Scene scene;
+	auto entity = scene.CreateEntity();
+	entity.AddComponent<Rod::MeshComponent>();
+
+	entity.RemoveComponent<Rod::MeshComponent>();
+
+	REQUIRE_FALSE(entity.TryGetComponent<Rod::MeshComponent>());
+}
+
+TEST_CASE("Component lookup returns null for a destroyed entity", "[scene]")
+{
+	Rod::Scene scene;
+	auto entity = scene.CreateEntity();
+
 	scene.DestroyEntity(entity);
+
 	REQUIRE_FALSE(entity.TryGetComponent<Rod::TransformComponent>());
 }
 
-TEST_CASE("Scene equality compares component data", "[scene]")
+namespace {
+	auto CreateSceneForComparison() -> Rod::Scene
+	{
+		Rod::Scene original;
+		original.ResizeViewport(800, 400);
+		auto entity = original.CreateEntityWithUUID(Rod::UUID{1001}, "Player");
+		entity.AddComponent<Rod::SpriteRendererComponent>();
+		entity.AddComponent<Rod::MeshComponent>();
+		entity.AddComponent<Rod::DirectionalLightComponent>();
+		entity.AddComponent<Rod::CameraComponent>();
+		auto& script = entity.AddComponent<Rod::ScriptComponent>("Game.Player");
+		script.Fields["Speed"] = {
+		    .Field = {.Name = "Speed", .TypeName = "System.Single", .Type = Rod::ScriptFieldType::Float},
+		    .Value = "3.0",
+		};
+		return original;
+	}
+}
+
+TEST_CASE("A populated scene copy compares equal to its source", "[scene]")
 {
-	Rod::Scene original;
-	original.ResizeViewport(800, 400);
-	auto entity = original.CreateEntityWithUUID(Rod::UUID{1001}, "Player");
-	entity.AddComponent<Rod::SpriteRendererComponent>();
-	entity.AddComponent<Rod::MeshComponent>();
-	entity.AddComponent<Rod::DirectionalLightComponent>();
-	entity.AddComponent<Rod::CameraComponent>();
-	auto& script = entity.AddComponent<Rod::ScriptComponent>("Game.Player");
-	script.Fields["Speed"] = {
-	    .Field = {.Name = "Speed", .TypeName = "System.Single", .Type = Rod::ScriptFieldType::Float},
-	    .Value = "3.0",
-	};
-	Rod::Scene copy(original);
+	const auto original = CreateSceneForComparison();
+	const Rod::Scene copy(original);
+
 	REQUIRE(original == copy);
 	REQUIRE(copy == original);
+}
 
-	auto copiedEntity = copy.FindEntityByUUID(Rod::UUID{1001});
+TEST_CASE("Scenes with different component data compare unequal", "[scene]")
+{
+	const auto original = CreateSceneForComparison();
+	auto other = CreateSceneForComparison();
+	auto entity = other.FindEntityByUUID(Rod::UUID{1001});
 	SECTION("tag")
 	{
-		copiedEntity.GetComponent<Rod::TagComponent>().Tag = "Changed";
+		entity.GetComponent<Rod::TagComponent>().Tag = "Changed";
 	}
 	SECTION("transform")
 	{
-		copiedEntity.GetComponent<Rod::TransformComponent>().Translation.x = 1.0f;
+		entity.GetComponent<Rod::TransformComponent>().Translation.x = 1.0f;
 	}
 	SECTION("sprite")
 	{
-		copiedEntity.GetComponent<Rod::SpriteRendererComponent>().TilingFactor = 2.0f;
+		entity.GetComponent<Rod::SpriteRendererComponent>().TilingFactor = 2.0f;
 	}
 	SECTION("mesh material")
 	{
-		copiedEntity.GetComponent<Rod::MeshComponent>().Material.SetMetallic(0.75f);
+		entity.GetComponent<Rod::MeshComponent>().Material.SetMetallic(0.75f);
 	}
 	SECTION("light")
 	{
-		copiedEntity.GetComponent<Rod::DirectionalLightComponent>().Intensity = 2.0f;
+		entity.GetComponent<Rod::DirectionalLightComponent>().Intensity = 2.0f;
 	}
 	SECTION("camera")
 	{
-		copiedEntity.GetComponent<Rod::CameraComponent>().Primary = false;
+		entity.GetComponent<Rod::CameraComponent>().Primary = false;
 	}
 	SECTION("script field")
 	{
-		copiedEntity.GetComponent<Rod::ScriptComponent>().Fields.at("Speed").Value = "4.0";
+		entity.GetComponent<Rod::ScriptComponent>().Fields.at("Speed").Value = "4.0";
 	}
-	SECTION("component presence")
-	{
-		copiedEntity.RemoveComponent<Rod::MeshComponent>();
-	}
-	SECTION("viewport")
-	{
-		copy.ResizeViewport(400, 400);
-	}
-	REQUIRE_FALSE(original == copy);
-	REQUIRE_FALSE(copy == original);
+	REQUIRE_FALSE(original == other);
+	REQUIRE_FALSE(other == original);
+}
+
+TEST_CASE("Scenes with different component sets compare unequal", "[scene]")
+{
+	Rod::Scene original;
+	original.CreateEntityWithUUID(Rod::UUID{1001}).AddComponent<Rod::MeshComponent>();
+	Rod::Scene other;
+	other.CreateEntityWithUUID(Rod::UUID{1001});
+
+	REQUIRE_FALSE(original == other);
+	REQUIRE_FALSE(other == original);
+}
+
+TEST_CASE("Scenes with different viewport sizes compare unequal", "[scene]")
+{
+	Rod::Scene original;
+	original.ResizeViewport(800, 400);
+	Rod::Scene other;
+	other.ResizeViewport(400, 400);
+
+	REQUIRE_FALSE(original == other);
+	REQUIRE_FALSE(other == original);
 }
 
 TEST_CASE("Scene destroys only the requested entity", "[scene]")
@@ -137,27 +227,73 @@ TEST_CASE("Scene destroys only the requested entity", "[scene]")
 	REQUIRE(scene.FindEntityByUUID(Rod::UUID{1002}) == enemy);
 }
 
-TEST_CASE("Scene selects the primary camera", "[scene]")
+TEST_CASE("Scene finds no primary camera without a marked camera", "[scene]")
 {
 	Rod::Scene scene;
-	scene.ResizeViewport(1920, 1080);
-	REQUIRE(!scene.FindPrimaryCamera());
+	SECTION("no cameras")
+	{}
+	SECTION("only a non-primary camera")
+	{
+		scene.CreateEntity().AddComponent<Rod::CameraComponent>().Primary = false;
+	}
 
-	auto minimap = scene.CreateEntity("Minimap");
-	minimap.AddComponent<Rod::CameraComponent>().Primary = false;
-	REQUIRE(!scene.FindPrimaryCamera());
+	REQUIRE_FALSE(scene.FindPrimaryCamera());
+}
 
-	auto camera = scene.CreateEntity("Camera");
-	camera.AddComponent<Rod::CameraComponent>();
+TEST_CASE("Scene finds the camera marked as primary", "[scene]")
+{
+	Rod::Scene scene;
+	scene.CreateEntity().AddComponent<Rod::CameraComponent>().Primary = false;
+	auto camera = scene.CreateEntity();
+	camera.AddComponent<Rod::CameraComponent>().Primary = true;
+
 	REQUIRE(scene.FindPrimaryCamera() == camera);
-	auto spare = scene.CreateEntity("Spare");
-	REQUIRE_FALSE(spare.AddComponent<Rod::CameraComponent>().Primary);
-	scene.SetCameraPrimary(spare, true);
-	REQUIRE(scene.FindPrimaryCamera() == spare);
-	REQUIRE_FALSE(camera.GetComponent<Rod::CameraComponent>().Primary);
+}
 
-	scene.DestroyEntity(spare);
-	REQUIRE(!scene.FindPrimaryCamera());
+TEST_CASE("Adding a camera makes it primary when no primary exists", "[scene]")
+{
+	Rod::Scene scene;
+	scene.CreateEntity().AddComponent<Rod::CameraComponent>().Primary = false;
+	auto camera = scene.CreateEntity();
+
+	camera.AddComponent<Rod::CameraComponent>();
+
+	REQUIRE(scene.FindPrimaryCamera() == camera);
+}
+
+TEST_CASE("Adding a camera preserves an existing primary camera", "[scene]")
+{
+	Rod::Scene scene;
+	scene.CreateEntity().AddComponent<Rod::CameraComponent>().Primary = true;
+
+	const auto& spare = scene.CreateEntity().AddComponent<Rod::CameraComponent>();
+
+	REQUIRE_FALSE(spare.Primary);
+}
+
+TEST_CASE("Setting a primary camera clears the previous primary flag", "[scene]")
+{
+	Rod::Scene scene;
+	auto camera = scene.CreateEntity();
+	camera.AddComponent<Rod::CameraComponent>().Primary = true;
+	auto spare = scene.CreateEntity();
+	spare.AddComponent<Rod::CameraComponent>().Primary = false;
+
+	scene.SetCameraPrimary(spare, true);
+
+	REQUIRE(spare.GetComponent<Rod::CameraComponent>().Primary);
+	REQUIRE_FALSE(camera.GetComponent<Rod::CameraComponent>().Primary);
+}
+
+TEST_CASE("Destroying the primary camera leaves no primary camera", "[scene]")
+{
+	Rod::Scene scene;
+	auto camera = scene.CreateEntity();
+	camera.AddComponent<Rod::CameraComponent>().Primary = true;
+
+	scene.DestroyEntity(camera);
+
+	REQUIRE_FALSE(scene.FindPrimaryCamera());
 }
 
 namespace {
@@ -194,8 +330,6 @@ TEST_CASE("Scene copy preserves entity identity and components", "[scene]")
 	SceneCopyFixture fixture;
 	REQUIRE(fixture.CopiedPlayer);
 	REQUIRE(fixture.CopiedPlayer.GetName() == "Player");
-	REQUIRE(fixture.CopiedPlayer.HasComponent<Rod::TransformComponent>());
-	REQUIRE(fixture.CopiedPlayer.HasComponent<Rod::SpriteRendererComponent>());
 	REQUIRE(
 	    fixture.CopiedPlayer.GetComponent<Rod::TransformComponent>().Translation == SceneCopyFixture::s_Translation);
 	REQUIRE(fixture.CopiedPlayer.GetComponent<Rod::SpriteRendererComponent>().TilingFactor == 2.0f);
@@ -217,40 +351,73 @@ TEST_CASE("Destroying a copied entity preserves the original", "[scene]")
 	REQUIRE(fixture.Source.FindEntityByUUID(Rod::UUID{1001}) == fixture.Player);
 }
 
-TEST_CASE("Scene assignment replaces entities with independent copies", "[scene]")
+TEST_CASE("Copy assignment replaces the destination scene's entities", "[scene]")
 {
 	Rod::Scene source;
-	auto player = source.CreateEntityWithUUID(Rod::UUID{1001}, "Player");
-	player.AddComponent<Rod::SpriteRendererComponent>();
-	Rod::Scene destination;
-	destination.CreateEntityWithUUID(Rod::UUID{1002}, "Old");
-
-	destination = source;
-	REQUIRE(!destination.FindEntityByName("Old"));
-	auto copy = destination.FindEntityByUUID(player.GetUUID());
-	REQUIRE(copy);
-	copy.GetComponent<Rod::SpriteRendererComponent>().TilingFactor = 2.0f;
-	REQUIRE(player.GetComponent<Rod::SpriteRendererComponent>().TilingFactor == 1.0f);
-
-	const Rod::Scene& alias = destination;
-	destination = alias;
-	REQUIRE(destination.FindEntityByName("Player"));
-	destination = Rod::Scene{};
-	REQUIRE(!destination.FindEntityByName("Player"));
-}
-
-TEST_CASE("Scene moves transfer entities and replace destination contents", "[scene]")
-{
-	Rod::Scene source;
-	auto entity = source.CreateEntityWithUUID(Rod::UUID{1001}, "Player");
-	entity.AddComponent<Rod::ScriptComponent>("Game.Player");
-
-	Rod::Scene moved(std::move(source));
-	REQUIRE(moved.FindEntityByUUID(Rod::UUID{1001}));
-
+	source.CreateEntityWithUUID(Rod::UUID{1001}, "Player");
 	Rod::Scene destination;
 	destination.CreateEntity("Old");
-	destination = std::move(moved);
+
+	destination = source;
+
+	REQUIRE(destination.FindEntityByUUID(Rod::UUID{1001}));
+	REQUIRE_FALSE(destination.FindEntityByName("Old"));
+}
+
+TEST_CASE("Copy assignment leaves source components independent", "[scene]")
+{
+	Rod::Scene source;
+	auto player = source.CreateEntityWithUUID(Rod::UUID{1001});
+	player.AddComponent<Rod::SpriteRendererComponent>().TilingFactor = 1.0f;
+	Rod::Scene destination;
+	destination = source;
+
+	auto copy = destination.FindEntityByUUID(Rod::UUID{1001});
+	copy.GetComponent<Rod::SpriteRendererComponent>().TilingFactor = 2.0f;
+
+	REQUIRE(player.GetComponent<Rod::SpriteRendererComponent>().TilingFactor == 1.0f);
+}
+
+TEST_CASE("Scene self-assignment preserves its entities", "[scene]")
+{
+	Rod::Scene scene;
+	const auto player = scene.CreateEntity("Player");
+	const Rod::Scene& alias = scene;
+
+	scene = alias;
+
+	REQUIRE(scene.FindEntityByName("Player") == player);
+}
+
+TEST_CASE("Assigning an empty scene clears the destination", "[scene]")
+{
+	Rod::Scene scene;
+	scene.CreateEntity("Player");
+
+	scene = Rod::Scene{};
+
+	REQUIRE_FALSE(scene.FindEntityByName("Player"));
+}
+
+TEST_CASE("Scene move construction transfers entities", "[scene]")
+{
+	Rod::Scene source;
+	source.CreateEntityWithUUID(Rod::UUID{1001});
+
+	Rod::Scene moved(std::move(source));
+
+	REQUIRE(moved.FindEntityByUUID(Rod::UUID{1001}));
+}
+
+TEST_CASE("Scene move assignment replaces the destination contents", "[scene]")
+{
+	Rod::Scene source;
+	source.CreateEntityWithUUID(Rod::UUID{1001}, "Player").AddComponent<Rod::ScriptComponent>("Game.Player");
+	Rod::Scene destination;
+	destination.CreateEntity("Old");
+
+	destination = std::move(source);
+
 	REQUIRE_FALSE(destination.FindEntityByName("Old"));
 	const auto player = destination.FindEntityByUUID(Rod::UUID{1001});
 	REQUIRE(player);

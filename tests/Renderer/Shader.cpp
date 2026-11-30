@@ -12,9 +12,11 @@
 #include <chrono>
 
 namespace {
+	constexpr auto s_ShaderFiles = std::to_array({"Texture.glsl", "3D.glsl", "Shadow.glsl"});
+
 	void RequireLinkedShaders(const Rod::ShaderLoader& loader)
 	{
-		for (const auto* filename : {"Texture.glsl", "3D.glsl", "Shadow.glsl"})
+		for (const auto* filename : s_ShaderFiles)
 		{
 			CAPTURE(filename);
 			const auto shader = loader.Load(filename);
@@ -31,11 +33,25 @@ namespace {
 	}
 }
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Engine shaders compile and reload from cache", "[renderer][opengl]")
+TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Engine shaders compile and link", "[renderer][opengl]")
+{
+	const Rod::Tests::TemporaryDirectory directory;
+
+	RequireLinkedShaders(Rod::ShaderLoader(ROD_TEST_SHADER_DIRECTORY, directory.GetPath()));
+}
+
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Engine shaders reload without rewriting cached artifacts",
+    "[renderer][opengl]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const auto cacheDirectory = directory.GetPath() / "cache";
-	RequireLinkedShaders(Rod::ShaderLoader(ROD_TEST_SHADER_DIRECTORY, cacheDirectory));
+	{
+		const Rod::ShaderLoader loader(ROD_TEST_SHADER_DIRECTORY, cacheDirectory);
+		for (const auto* filename : s_ShaderFiles)
+			static_cast<void>(loader.Load(filename));
+	}
 
 	std::vector<std::pair<std::filesystem::path, std::filesystem::file_time_type>> cachedFiles;
 	const auto timestamp = std::filesystem::file_time_type::clock::now() - std::chrono::hours{24};

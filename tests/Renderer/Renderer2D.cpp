@@ -79,7 +79,10 @@ TEST_CASE_METHOD(
 	REQUIRE(glGetError() == GL_NO_ERROR);
 }
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Mixed sprite batches reset between frames", "[renderer][opengl]")
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Textured and untextured sprites render together in one batch",
+    "[renderer][opengl]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const Rod::RenderDevice device;
@@ -119,6 +122,33 @@ TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Mixed sprite batches reset between 
 	REQUIRE(ReadColor(2, 4) == greenPixel);
 	REQUIRE(ReadColor(4, 4) == yellowPixel);
 	REQUIRE(ReadColor(6, 4) == redPixel);
+	REQUIRE(glGetError() == GL_NO_ERROR);
+}
+
+TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Sprite batches reset between frames", "[renderer][opengl]")
+{
+	const Rod::Tests::TemporaryDirectory directory;
+	const Rod::RenderDevice device;
+	const Rod::ShaderLoader loader(ROD_TEST_SHADER_DIRECTORY, directory.GetPath());
+	Rod::Renderer2D sprites(device, loader);
+	const auto target = CreateSpriteTarget(device);
+	target->Bind();
+	ClearSpriteTarget(*target);
+
+	constexpr glm::vec4 white(1.0f);
+	constexpr std::array<uint8_t, 4> pixel{255, 255, 0, 255};
+	const Rod::Ref<Rod::Texture2D> texture = device.CreateTexture2D(1, 1);
+	texture->SetData(std::as_bytes(std::span{pixel}));
+	glm::mat4 center(1.0f);
+	center[0].x = 0.5f;
+	auto left = center;
+	left[3].x = -0.5f;
+	auto right = center;
+	right[3].x = 0.5f;
+	sprites.Begin(glm::mat4(1.0f));
+	sprites.SubmitQuad(left, texture, 1.0f, white, 1);
+	sprites.SubmitQuad(right, {}, 1.0f, white, 3);
+	sprites.End();
 
 	ClearSpriteTarget(*target);
 	sprites.Begin(glm::mat4(1.0f));

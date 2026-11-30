@@ -24,6 +24,15 @@ namespace {
 			REQUIRE(file.is_open());
 			return {path, {.Name = name}};
 		}
+		static void EmitEntry(YAML::Emitter& out, const Rod::Project& project)
+		{
+			out << YAML::BeginMap;
+			out << YAML::Key << "Name" << YAML::Value << project.GetProperties().Name;
+			out << YAML::Key << "Path" << YAML::Value << project.GetManifestPath().generic_string();
+			out << YAML::Key << "LastOpened" << YAML::Value << "2026-11-16";
+			out << YAML::EndMap;
+		}
+
 		void WriteHistory(const std::string& text) const
 		{
 			std::ofstream file(HistoryPath());
@@ -39,7 +48,7 @@ namespace {
 
 TEST_CASE_METHOD(
     RecentProjectsFixture,
-    "Recent projects retain the newest ten across reloads",
+    "Recording recent projects retains the newest ten",
     "[launcher][recent-projects]")
 {
 	Rod::RecentProjects history;
@@ -48,7 +57,17 @@ TEST_CASE_METHOD(
 	REQUIRE(history.GetEntries().size() == 10);
 	REQUIRE(history.GetEntries().front().Name == "Project 11");
 	REQUIRE(history.GetEntries().back().Name == "Project 2");
+}
+
+TEST_CASE_METHOD(
+    RecentProjectsFixture,
+    "Recent projects round-trip through the history file",
+    "[launcher][recent-projects]")
+{
+	Rod::RecentProjects history;
+	history.Record(MakeProject("First"));
 	history.Save(HistoryPath());
+	history.Record(MakeProject("Second"));
 	history.Save(HistoryPath());
 
 	Rod::RecentProjects restored;
@@ -77,57 +96,89 @@ TEST_CASE_METHOD(
 	REQUIRE(history.GetEntries().back().Name == "Second");
 }
 
-TEST_CASE_METHOD(
-    RecentProjectsFixture,
-    "Missing and invalid recent histories are handled predictably",
-    "[launcher][recent-projects]")
+TEST_CASE_METHOD(RecentProjectsFixture, "A missing history file clears recent projects", "[launcher][recent-projects]")
 {
 	Rod::RecentProjects history;
 	history.Record(MakeProject("Existing"));
-	SECTION("missing history resets entries")
-	{
-		history.Load(HistoryPath());
-		REQUIRE(history.GetEntries().empty());
-	}
-	SECTION("malformed YAML preserves entries")
-	{
-		WriteHistory("RecentProjects: [unterminated\n");
-		REQUIRE_THROWS(history.Load(HistoryPath()));
-		REQUIRE(history.GetEntries().front().Name == "Existing");
-	}
-	SECTION("wrong root type preserves entries")
-	{
-		WriteHistory("RecentProjects: wrong\n");
-		REQUIRE_THROWS(history.Load(HistoryPath()));
-		REQUIRE(history.GetEntries().front().Name == "Existing");
-	}
+
+	history.Load(HistoryPath());
+
+	REQUIRE(history.GetEntries().empty());
 }
 
-TEST_CASE_METHOD(
-    RecentProjectsFixture,
-    "History loading skips invalid and duplicate entries and enforces the limit",
-    "[launcher][recent-projects]")
+TEST_CASE_METHOD(RecentProjectsFixture, "Invalid history preserves recent projects", "[launcher][recent-projects]")
+{
+	Rod::RecentProjects history;
+	history.Record(MakeProject("Existing"));
+	SECTION("malformed YAML")
+	{
+		WriteHistory("RecentProjects: [unterminated\n");
+	}
+	SECTION("wrong root type")
+	{
+		WriteHistory("RecentProjects: wrong\n");
+	}
+
+	REQUIRE_THROWS(history.Load(HistoryPath()));
+	REQUIRE(history.GetEntries().size() == 1);
+	REQUIRE(history.GetEntries().front().Name == "Existing");
+}
+
+TEST_CASE_METHOD(RecentProjectsFixture, "History loading skips invalid entries", "[launcher][recent-projects]")
 {
 	YAML::Emitter out;
 	out << YAML::BeginMap << YAML::Key << "RecentProjects" << YAML::Value << YAML::BeginSeq;
 	out << "invalid entry";
 	out << YAML::BeginMap << YAML::Key << "Name" << YAML::Value << "Missing fields" << YAML::EndMap;
-	for (int index = 0; index < 13; ++index)
-	{
-		const auto project = MakeProject("Project " + std::to_string(index));
-		for (int duplicate = 0; duplicate < 2; ++duplicate)
-		{
-			out << YAML::BeginMap;
-			out << YAML::Key << "Name" << YAML::Value << project.GetProperties().Name;
-			out << YAML::Key << "Path" << YAML::Value << project.GetManifestPath().generic_string();
-			out << YAML::Key << "LastOpened" << YAML::Value << "2026-11-16";
-			out << YAML::EndMap;
-		}
-	}
+	EmitEntry(out, MakeProject("Valid"));
 	out << YAML::EndSeq << YAML::EndMap;
 	WriteHistory(out.c_str());
 	Rod::RecentProjects history;
+
 	history.Load(HistoryPath());
+
+	REQUIRE(history.GetEntries().size() == 1);
+	REQUIRE(history.GetEntries().front().Name == "Valid");
+}
+
+TEST_CASE_METHOD(RecentProjectsFixture, "History loading skips duplicate entries", "[launcher][recent-projects]")
+{
+	YAML::Emitter out;
+	out << YAML::BeginMap << YAML::Key << "RecentProjects" << YAML::Value << YAML::BeginSeq;
+	const auto first = MakeProject("First");
+	EmitEntry(out, first);
+	EmitEntry(out, first);
+	EmitEntry(out, MakeProject("Second"));
+	out << YAML::EndSeq << YAML::EndMap;
+	WriteHistory(out.c_str());
+	Rod::RecentProjects history;
+
+	history.Load(HistoryPath());
+
+	REQUIRE(history.GetEntries().size() == 2);
+	REQUIRE(history.GetEntries().front().Name == "First");
+	REQUIRE(history.GetEntries().back().Name == "Second");
+}
+
+TEST_CASE_METHOD(
+    RecentProjectsFixture,
+    "History loading applies the limit after filtering entries",
+    "[launcher][recent-projects]")
+{
+	YAML::Emitter out;
+	out << YAML::BeginMap << YAML::Key << "RecentProjects" << YAML::Value << YAML::BeginSeq;
+	out << "invalid entry";
+	const auto first = MakeProject("Project 0");
+	EmitEntry(out, first);
+	EmitEntry(out, first);
+	for (int index = 1; index < 11; ++index)
+		EmitEntry(out, MakeProject("Project " + std::to_string(index)));
+	out << YAML::EndSeq << YAML::EndMap;
+	WriteHistory(out.c_str());
+	Rod::RecentProjects history;
+
+	history.Load(HistoryPath());
+
 	REQUIRE(history.GetEntries().size() == 10);
 	REQUIRE(history.GetEntries().front().Name == "Project 0");
 	REQUIRE(history.GetEntries().back().Name == "Project 9");

@@ -33,7 +33,7 @@ namespace {
 	}
 }
 
-TEST_CASE("Failed managed assembly loads preserve the active assembly", "[scripting][loading]")
+TEST_CASE("The managed runtime can reopen after its previous instance is destroyed", "[scripting][loading]")
 {
 	const std::filesystem::path corePath = ROD_TEST_CORE_ASSEMBLY_PATH;
 	const auto configPath = corePath.parent_path() / "Rod.ScriptCore.runtimeconfig.json";
@@ -42,6 +42,17 @@ TEST_CASE("Failed managed assembly loads preserve the active assembly", "[script
 		const Rod::ScriptRuntime initial(configPath, corePath);
 		REQUIRE(initial.GetFunction(hostType, "Shutdown") != nullptr);
 	}
+
+	const Rod::ScriptRuntime reopened(configPath, corePath);
+
+	REQUIRE(reopened.GetFunction(hostType, "Shutdown") != nullptr);
+}
+
+TEST_CASE("Failed managed assembly loads preserve the active assembly", "[scripting][loading]")
+{
+	const std::filesystem::path corePath = ROD_TEST_CORE_ASSEMBLY_PATH;
+	const auto configPath = corePath.parent_path() / "Rod.ScriptCore.runtimeconfig.json";
+	const std::string hostType = "Rod.Internal.ScriptHost, Rod.ScriptCore";
 	Rod::ScriptRuntime runtime(configPath, corePath);
 	using CreateFn = int32_t(RD_CDECL*)(uint64_t, const char*);
 	using ShutdownFn = void(RD_CDECL*)();

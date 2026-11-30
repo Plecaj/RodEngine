@@ -40,11 +40,10 @@ namespace {
 	private:
 		std::string m_Path;
 	};
-}
 
-TEST_CASE("Camera serialization preserves both projections and flags", "[scene][serialization][component]")
-{
-	const auto input = YAML::Load(R"(
+	auto CameraYaml() -> YAML::Node
+	{
+		return YAML::Load(R"(
 Camera:
   ProjectionType: 0
   PerspectiveFOV: 1.25
@@ -56,7 +55,10 @@ Camera:
 Primary: false
 FixedAspectRatio: true
 )");
-	const auto requireSettings = [](const Rod::CameraComponent& component) {
+	}
+
+	void RequireCameraSettings(const Rod::CameraComponent& component)
+	{
 		const auto& camera = component.Camera;
 		REQUIRE(camera.GetProjectionType() == Rod::SceneCamera::ProjectionType::Perspective);
 		REQUIRE(camera.GetPerspectiveVerticalFOV() == 1.25f);
@@ -67,20 +69,11 @@ FixedAspectRatio: true
 		REQUIRE(camera.GetOrthographicFarClip() == 8.0f);
 		REQUIRE_FALSE(component.Primary);
 		REQUIRE(component.FixedAspectRatio);
-	};
+	}
 
-	Rod::CameraComponent camera;
-	CameraSerializer::Read(input, camera);
-	requireSettings(camera);
-
-	Rod::CameraComponent restored;
-	CameraSerializer::Read(WriteComponent(CameraSerializer{}, camera), restored);
-	requireSettings(restored);
-}
-
-TEST_CASE("Script serialization preserves field metadata and values", "[scene][serialization][component]")
-{
-	const auto input = YAML::Load(R"(
+	auto ScriptYaml() -> YAML::Node
+	{
+		return YAML::Load(R"(
 ClassName: Game.Player
 Fields:
   - {Name: Speed, Type: 1, TypeName: System.Single, Value: "3.75"}
@@ -88,7 +81,10 @@ Fields:
   - {Name: Message, Type: 17, TypeName: System.String, Value: "Hello: \"scene\"\n# text"}
   - {Name: Empty, Type: 17, TypeName: System.String, Value: ""}
 )");
-	const auto requireSettings = [](const Rod::ScriptComponent& script) {
+	}
+
+	void RequireScriptSettings(const Rod::ScriptComponent& script)
+	{
 		using Rod::ScriptFieldType;
 		REQUIRE(script.ClassName == "Game.Player");
 		REQUIRE(script.Fields.size() == 4);
@@ -105,18 +101,52 @@ Fields:
 		requireField("Target", ScriptFieldType::Entity, "Rod.Entity", "1001");
 		requireField("Message", ScriptFieldType::String, "System.String", "Hello: \"scene\"\n# text");
 		requireField("Empty", ScriptFieldType::String, "System.String", "");
-	};
-
-	Rod::ScriptComponent script;
-	ScriptSerializer::Read(input, script);
-	requireSettings(script);
-
-	Rod::ScriptComponent restored;
-	ScriptSerializer::Read(WriteComponent(ScriptSerializer{}, script), restored);
-	requireSettings(restored);
+	}
 }
 
-TEST_CASE("Sprite serialization preserves settings and texture references", "[scene][serialization][component]")
+TEST_CASE("Camera deserialization reads the stored settings", "[scene][serialization][component]")
+{
+	Rod::CameraComponent camera;
+
+	CameraSerializer::Read(CameraYaml(), camera);
+
+	RequireCameraSettings(camera);
+}
+
+TEST_CASE("Camera settings survive a serialization round trip", "[scene][serialization][component]")
+{
+	Rod::CameraComponent camera;
+	CameraSerializer::Read(CameraYaml(), camera);
+
+	const auto output = WriteComponent(CameraSerializer{}, camera);
+
+	Rod::CameraComponent restored;
+	CameraSerializer::Read(output, restored);
+	RequireCameraSettings(restored);
+}
+
+TEST_CASE("Script deserialization reads the stored settings", "[scene][serialization][component]")
+{
+	Rod::ScriptComponent script;
+
+	ScriptSerializer::Read(ScriptYaml(), script);
+
+	RequireScriptSettings(script);
+}
+
+TEST_CASE("Script metadata and values survive a serialization round trip", "[scene][serialization][component]")
+{
+	Rod::ScriptComponent script;
+	ScriptSerializer::Read(ScriptYaml(), script);
+
+	const auto output = WriteComponent(ScriptSerializer{}, script);
+
+	Rod::ScriptComponent restored;
+	ScriptSerializer::Read(output, restored);
+	RequireScriptSettings(restored);
+}
+
+TEST_CASE("Sprite settings round-trip without a texture", "[scene][serialization][component]")
 {
 	const std::filesystem::path projectDirectory = "My Project";
 	const AssetPaths paths{projectDirectory};
@@ -132,7 +162,14 @@ TEST_CASE("Sprite serialization preserves settings and texture references", "[sc
 	REQUIRE(restored.Color == sprite.Color);
 	REQUIRE(restored.TilingFactor == sprite.TilingFactor);
 	REQUIRE_FALSE(restored.Texture);
+}
 
+TEST_CASE("Sprite serialization writes project-relative texture paths", "[scene][serialization][component]")
+{
+	const std::filesystem::path projectDirectory = "My Project";
+	const AssetPaths paths{projectDirectory};
+	const SpriteRendererSerializer serializer{paths};
+	Rod::SpriteRendererComponent sprite;
 	const auto texturePath = projectDirectory / "Content" / "Textures" / "Player.png";
 	sprite.Texture = Rod::CreateRef<PathOnlyTexture>(texturePath.string());
 	const auto withTexture = WriteComponent(serializer, sprite);

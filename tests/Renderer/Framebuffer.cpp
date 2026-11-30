@@ -6,9 +6,13 @@
 #include "Rod/Renderer/RenderDevice.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <glad/glad.h>
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Framebuffers retain attachments after resize", "[renderer][opengl]")
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Framebuffer attachments match the configured dimensions",
+    "[renderer][opengl]")
 {
 	Rod::FramebufferSpecification spec;
 	spec.Width = 32;
@@ -46,12 +50,55 @@ TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Framebuffers retain attachments aft
 		REQUIRE(std::cmp_equal(attachmentHeight, spec.Height));
 	}
 	framebuffer->Unbind();
+	REQUIRE(glGetError() == GL_NO_ERROR);
+}
+
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Clearing an integer attachment updates picking pixels",
+    "[renderer][opengl]")
+{
+	Rod::FramebufferSpecification spec;
+	spec.Width = 32;
+	spec.Height = 16;
+	spec.Attachments = {
+	    Rod::FramebufferTextureSpecification{Rod::FramebufferTextureFormat::RGBA8},
+	    Rod::FramebufferTextureSpecification{Rod::FramebufferTextureFormat::RedInteger},
+	};
+	const auto framebuffer = Rod::RenderDevice{}.CreateFramebuffer(spec);
+	const bool resize = GENERATE(false, true);
+	CAPTURE(resize);
+	if (resize)
+		framebuffer->Resize(16, 32);
 	framebuffer->ClearColorAttachment(1, -1);
-	framebuffer->ClearColorAttachment(0, glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
 	framebuffer->Bind();
 	REQUIRE(framebuffer->ReadPixel(1, 0, 0) == -1);
+
 	framebuffer->ClearColorAttachment(1, 42);
-	REQUIRE(framebuffer->ReadPixel(1, static_cast<int>(spec.Width - 1), static_cast<int>(spec.Height - 1)) == 42);
+
+	const auto& dimensions = framebuffer->GetSpecification();
+	REQUIRE(
+	    framebuffer->ReadPixel(1, static_cast<int>(dimensions.Width - 1), static_cast<int>(dimensions.Height - 1)) ==
+	    42);
+	framebuffer->Unbind();
+	REQUIRE(glGetError() == GL_NO_ERROR);
+}
+
+TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Clearing an RGBA attachment updates color pixels", "[renderer][opengl]")
+{
+	Rod::FramebufferSpecification spec;
+	spec.Width = 32;
+	spec.Height = 16;
+	spec.Attachments = {Rod::FramebufferTextureSpecification{Rod::FramebufferTextureFormat::RGBA8}};
+	const auto framebuffer = Rod::RenderDevice{}.CreateFramebuffer(spec);
+	const bool resize = GENERATE(false, true);
+	CAPTURE(resize);
+	if (resize)
+		framebuffer->Resize(16, 32);
+
+	framebuffer->ClearColorAttachment(0, glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
+
+	framebuffer->Bind();
 	std::array<uint8_t, 4> pixel{};
 	glReadBuffer(GL_COLOR_ATTACHMENT0);
 	glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel.data());

@@ -39,9 +39,21 @@ namespace {
 	};
 }
 
-TEST_CASE_METHOD(SerializationFixture, "Scene round-trips over an existing file", "[scene][serialization]")
+TEST_CASE_METHOD(SerializationFixture, "Scene save replaces an existing file", "[scene][serialization]")
 {
 	WriteScene(std::string(4096, 'x'));
+	Rod::Scene scene;
+
+	Rod::SceneSerializer(scene).SerializeText(Filepath());
+
+	const auto output = YAML::LoadFile(Filepath());
+	REQUIRE(output["Scene"].IsScalar());
+	REQUIRE(output["Entities"].IsSequence());
+	REQUIRE(std::filesystem::file_size(Filepath()) < 4096);
+}
+
+TEST_CASE_METHOD(SerializationFixture, "Scene serialization round-trips entity components", "[scene][serialization]")
+{
 	Rod::Scene original;
 	original.ResizeViewport(1920, 1080);
 	original.CreateEntityWithUUID(Rod::UUID{1001});

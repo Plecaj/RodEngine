@@ -2,6 +2,7 @@
 
 #include "Rod/Scripting/ScriptGlue.h"
 
+#include "Rod/Scene/Components.h"
 #include "Rod/Scene/Entity.h"
 #include "Rod/Scene/Scene.h"
 #include "Rod/Utils/FunctionPointerCast.h"
@@ -39,39 +40,86 @@ namespace {
 	};
 }
 
-TEST_CASE("Native script calls create and rename scene entities", "[scripting]")
+TEST_CASE("Native entity creation adds an entity to the scene", "[scripting]")
 {
 	using CreateEntityFn = uint64_t(RD_CDECL*)(const char*);
-	using SetNameFn = void(RD_CDECL*)(uint64_t, const char*);
 	Rod::Scene scene;
 	const NativeSceneContext context(scene);
 	const auto create = context.GetFunction<CreateEntityFn>("Entity.Create");
-	const auto setName = context.GetFunction<SetNameFn>("Entity.SetName");
+
 	const auto id = create("Scripted");
+
 	REQUIRE(scene.FindEntityByUUID(Rod::UUID{id}));
-	setName(id, "Renamed");
-	REQUIRE(scene.FindEntityByName("Renamed").GetUUID() == Rod::UUID{id});
 }
 
-TEST_CASE("Native script calls add cameras and update primary flags", "[scripting]")
+TEST_CASE("Native entity renaming updates the entity name", "[scripting]")
 {
-	using CreateEntityFn = uint64_t(RD_CDECL*)(const char*);
+	using SetNameFn = void(RD_CDECL*)(uint64_t, const char*);
+	Rod::Scene scene;
+	const auto entity = scene.CreateEntityWithUUID(Rod::UUID{1001}, "Original");
+	const NativeSceneContext context(scene);
+	const auto setName = context.GetFunction<SetNameFn>("Entity.SetName");
+
+	setName(1001, "Renamed");
+
+	REQUIRE(entity.GetName() == "Renamed");
+}
+
+TEST_CASE("Native component addition attaches a camera to the entity", "[scripting]")
+{
 	using AddComponentFn = void(RD_CDECL*)(uint64_t, int32_t);
+	Rod::Scene scene;
+	const auto entity = scene.CreateEntityWithUUID(Rod::UUID{1001});
+	const NativeSceneContext context(scene);
+	const auto addComponent = context.GetFunction<AddComponentFn>("Entity.AddComponent");
+
+	addComponent(1001, 3);
+
+	REQUIRE(entity.HasComponent<Rod::CameraComponent>());
+}
+
+TEST_CASE("Native component lookup reports whether the entity has a camera", "[scripting]")
+{
 	using HasComponentFn = bool(RD_CDECL*)(uint64_t, int32_t);
+	Rod::Scene scene;
+	scene.CreateEntityWithUUID(Rod::UUID{1001});
+	scene.CreateEntityWithUUID(Rod::UUID{1002}).AddComponent<Rod::CameraComponent>();
+	const NativeSceneContext context(scene);
+	const auto hasComponent = context.GetFunction<HasComponentFn>("Entity.HasComponent");
+
+	REQUIRE_FALSE(hasComponent(1001, 3));
+	REQUIRE(hasComponent(1002, 3));
+}
+
+TEST_CASE("Native primary camera query returns the camera flag", "[scripting]")
+{
 	using GetPrimaryFn = bool(RD_CDECL*)(uint64_t);
+	Rod::Scene scene;
+	auto& camera = scene.CreateEntityWithUUID(Rod::UUID{1001}).AddComponent<Rod::CameraComponent>();
+	const NativeSceneContext context(scene);
+	const auto getPrimary = context.GetFunction<GetPrimaryFn>("Camera.GetPrimary");
+	SECTION("primary")
+	{
+		camera.Primary = true;
+	}
+	SECTION("non-primary")
+	{
+		camera.Primary = false;
+	}
+
+	REQUIRE(getPrimary(1001) == camera.Primary);
+}
+
+TEST_CASE("Native camera calls clear the primary flag", "[scripting]")
+{
 	using SetPrimaryFn = void(RD_CDECL*)(uint64_t, bool);
 	Rod::Scene scene;
+	auto& camera = scene.CreateEntityWithUUID(Rod::UUID{1001}).AddComponent<Rod::CameraComponent>();
+	camera.Primary = true;
 	const NativeSceneContext context(scene);
-	const auto create = context.GetFunction<CreateEntityFn>("Entity.Create");
-	const auto addComponent = context.GetFunction<AddComponentFn>("Entity.AddComponent");
-	const auto hasComponent = context.GetFunction<HasComponentFn>("Entity.HasComponent");
-	const auto getPrimary = context.GetFunction<GetPrimaryFn>("Camera.GetPrimary");
 	const auto setPrimary = context.GetFunction<SetPrimaryFn>("Camera.SetPrimary");
-	const auto id = create("Scripted");
-	REQUIRE(!hasComponent(id, 3));
-	addComponent(id, 3);
-	REQUIRE(hasComponent(id, 3));
-	REQUIRE(getPrimary(id));
-	setPrimary(id, false);
-	REQUIRE(!getPrimary(id));
+
+	setPrimary(1001, false);
+
+	REQUIRE_FALSE(camera.Primary);
 }

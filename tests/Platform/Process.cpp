@@ -30,10 +30,39 @@ TEST_CASE("Windows process starter reports launch failures", "[process]")
 	const auto result = Rod::Process::Start({"RodEngine-missing-test-executable.exe"});
 	REQUIRE(result.ExitCode == -1);
 	REQUIRE(result.Output.starts_with("Failed to start process: "));
+}
+
+TEST_CASE("Windows process starter rejects an empty command", "[process]")
+{
 	REQUIRE(Rod::Process::Start({}).ExitCode == -1);
 }
 
-TEST_CASE("Windows process starter returns before exit and preserves project arguments", "[process]")
+namespace {
+	void RequireChildOutput(const std::filesystem::path& output)
+	{
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+		while (!std::filesystem::exists(output) && std::chrono::steady_clock::now() < deadline)
+			std::this_thread::sleep_for(std::chrono::milliseconds(10));
+		REQUIRE(std::filesystem::exists(output));
+	}
+}
+
+TEST_CASE("Windows process starter returns before the child exits", "[process]")
+{
+	const Rod::Tests::TemporaryDirectory directory;
+	const auto output = directory.GetPath() / "arguments.bin";
+	const auto release = directory.GetPath() / "release";
+
+	const auto result = Rod::Process::Start({ROD_PROCESS_TEST_HELPER_PATH, output.string(), release.string()});
+
+	REQUIRE(result.ExitCode == 0);
+	REQUIRE(result.Output.empty());
+	REQUIRE_FALSE(std::filesystem::exists(output));
+	std::ofstream(release).close();
+	RequireChildOutput(output);
+}
+
+TEST_CASE("Windows process starter preserves project arguments", "[process]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const auto output = directory.GetPath() / "arguments.bin";
@@ -47,16 +76,10 @@ TEST_CASE("Windows process starter returns before exit and preserves project arg
 	};
 	std::vector<std::string> command{ROD_PROCESS_TEST_HELPER_PATH, output.string(), release.string()};
 	command.insert(command.end(), projectArguments.begin(), projectArguments.end());
-	const auto result = Rod::Process::Start(command);
-	REQUIRE(result.ExitCode == 0);
-	REQUIRE(result.Output.empty());
-
-	// The child cannot finish until Start has returned and this file is created.
 	std::ofstream(release).close();
-	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-	while (!std::filesystem::exists(output) && std::chrono::steady_clock::now() < deadline)
-		std::this_thread::sleep_for(std::chrono::milliseconds(10));
-	REQUIRE(std::filesystem::exists(output));
+
+	REQUIRE(Rod::Process::Start(command).ExitCode == 0);
+	RequireChildOutput(output);
 	std::ifstream file(output, std::ios::binary);
 	const std::string actual{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 	std::string expected;

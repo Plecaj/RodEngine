@@ -25,20 +25,38 @@ namespace {
 	}
 }
 
-TEST_CASE("Scene camera updates orthographic and perspective projections on resize", "[scene][camera]")
+TEST_CASE("Scene camera recalculates its orthographic projection on resize", "[scene][camera]")
+{
+	Rod::SceneCamera camera;
+	camera.SetOrthographic(12.0f, -2.0f, 4.0f);
+
+	camera.SetViewportSize(800, 400);
+
+	RequireProjectionNear(camera.GetProjection(), glm::ortho(-12.0f, 12.0f, -6.0f, 6.0f, -2.0f, 4.0f));
+}
+
+TEST_CASE("Scene camera recalculates its perspective projection on resize", "[scene][camera]")
 {
 	constexpr float fov = glm::radians(60.0f);
+	Rod::SceneCamera camera;
+	camera.SetPerspective(fov, 0.1f, 500.0f);
+	camera.SetViewportSize(800, 400);
 
+	camera.SetViewportSize(400, 400);
+
+	RequireProjectionNear(camera.GetProjection(), glm::perspective(fov, 1.0f, 0.1f, 500.0f));
+}
+
+TEST_CASE("Scene camera switches to perspective using the current aspect ratio", "[scene][camera]")
+{
+	constexpr float fov = glm::radians(60.0f);
 	Rod::SceneCamera camera;
 	camera.SetViewportSize(800, 400);
 	camera.SetOrthographic(12.0f, -2.0f, 4.0f);
-	RequireProjectionNear(camera.GetProjection(), glm::ortho(-12.0f, 12.0f, -6.0f, 6.0f, -2.0f, 4.0f));
 
 	camera.SetPerspective(fov, 0.1f, 500.0f);
-	RequireProjectionNear(camera.GetProjection(), glm::perspective(fov, 2.0f, 0.1f, 500.0f));
 
-	camera.SetViewportSize(400, 400);
-	RequireProjectionNear(camera.GetProjection(), glm::perspective(fov, 1.0f, 0.1f, 500.0f));
+	RequireProjectionNear(camera.GetProjection(), glm::perspective(fov, 2.0f, 0.1f, 500.0f));
 }
 
 TEST_CASE("Scene camera ignores zero-sized viewport dimensions", "[scene][camera]")
@@ -46,9 +64,14 @@ TEST_CASE("Scene camera ignores zero-sized viewport dimensions", "[scene][camera
 	Rod::SceneCamera camera;
 	camera.SetViewportSize(800, 400);
 	const glm::mat4 projection = camera.GetProjection();
-	camera.SetViewportSize(0, 400);
-	RequireProjectionNear(camera.GetProjection(), projection);
-	camera.SetViewportSize(800, 0);
+	SECTION("zero width")
+	{
+		camera.SetViewportSize(0, 400);
+	}
+	SECTION("zero height")
+	{
+		camera.SetViewportSize(800, 0);
+	}
 	RequireProjectionNear(camera.GetProjection(), projection);
 }
 
@@ -61,10 +84,18 @@ TEST_CASE("Scene resize preserves fixed-aspect camera projection", "[scene][came
 	fixed.FixedAspectRatio = true;
 	const glm::mat4 fixedProjection = fixed.Camera.GetProjection();
 
-	auto resizableEntity = scene.CreateEntity("Resizable");
-	const auto& resizable = resizableEntity.AddComponent<Rod::CameraComponent>();
 	scene.ResizeViewport(400, 400);
 
 	RequireProjectionNear(fixed.Camera.GetProjection(), fixedProjection);
-	RequireProjectionNear(resizable.Camera.GetProjection(), glm::ortho(-5.0f, 5.0f, -5.0f, 5.0f, -1.0f, 1.0f));
+}
+
+TEST_CASE("Scene resize updates a resizable camera's projection", "[scene][camera]")
+{
+	Rod::Scene scene;
+	scene.ResizeViewport(800, 400);
+	const auto& camera = scene.CreateEntity().AddComponent<Rod::CameraComponent>();
+
+	scene.ResizeViewport(400, 400);
+
+	RequireProjectionNear(camera.Camera.GetProjection(), glm::ortho(-5.0f, 5.0f, -5.0f, 5.0f, -1.0f, 1.0f));
 }

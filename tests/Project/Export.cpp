@@ -62,6 +62,20 @@ namespace {
 	};
 }
 
+TEST_CASE_METHOD(ExportFixture, "Game export packages the runtime and its dependencies", "[project][export]")
+{
+	const auto output = Root / "Export";
+
+	Rod::ProjectExporter::Export(Source, Runtime, output);
+
+	REQUIRE(std::filesystem::is_regular_file(output / "RodGame"));
+	REQUIRE(std::filesystem::is_regular_file(output / "nethost.dll"));
+	REQUIRE(std::filesystem::is_regular_file(output / "RodAssets/Scripts/Core/Rod.ScriptCore.dll"));
+	const auto scriptAssembly = Rod::ScriptBuilder::GetAssemblyPath(output / Source.GetProperties().ScriptsProjectPath);
+	REQUIRE(std::filesystem::is_regular_file(scriptAssembly));
+	REQUIRE(std::filesystem::is_regular_file(scriptAssembly.parent_path() / "Dependency.dll"));
+}
+
 TEST_CASE_METHOD(ExportFixture, "Game package paths remain valid after relocation", "[project][export]")
 {
 	const auto output = Root / "Export";
@@ -72,14 +86,8 @@ TEST_CASE_METHOD(ExportFixture, "Game package paths remain valid after relocatio
 	Rod::ProjectSerializer::Deserialize(packaged);
 	REQUIRE(packaged.GetProperties().AssetsPath == "Content");
 	REQUIRE(packaged.GetProperties().ShadersPath == "RodAssets/Shaders");
-	REQUIRE(std::filesystem::is_regular_file(relocated / "RodGame"));
-	REQUIRE(std::filesystem::is_regular_file(relocated / "nethost.dll"));
 	REQUIRE(std::filesystem::is_regular_file(packaged.GetShadersPath() / "Texture.glsl"));
-	REQUIRE(std::filesystem::is_regular_file(relocated / "RodAssets/Scripts/Core/Rod.ScriptCore.dll"));
 	REQUIRE(std::filesystem::is_regular_file(Rod::ScriptBuilder::GetAssemblyPath(packaged.GetScriptProjectPath())));
-	REQUIRE(
-	    std::filesystem::is_regular_file(
-	        Rod::ScriptBuilder::GetAssemblyPath(packaged.GetScriptProjectPath()).parent_path() / "Dependency.dll"));
 	const auto scene = YAML::LoadFile(packaged.GetStartupScenePath().string());
 	const auto texture = scene["Entities"][0]["SpriteRendererComponent"]["Texture"].as<std::string>();
 	REQUIRE(std::filesystem::is_regular_file(packaged.GetDirectory() / texture));
@@ -117,20 +125,36 @@ TEST_CASE_METHOD(ExportFixture, "Failed re-export preserves the previous package
 	}));
 }
 
-TEST_CASE_METHOD(ExportFixture, "Successful re-export replaces the package with the unsaved scene", "[project][export]")
+TEST_CASE_METHOD(ExportFixture, "Successful re-export replaces the previous package", "[project][export]")
 {
 	const auto output = Root / "Export";
 	Rod::ProjectExporter::Export(Source, Runtime, output);
 	Rod::WriteTextFile(output / "old-package.txt", "replace on success");
-	Rod::Scene scene;
-	const auto entity = scene.CreateEntity("Unsaved entity");
-	Rod::ProjectExporter::Export(Source, Runtime, output, scene);
+	Rod::ProjectExporter::Export(Source, Runtime, output);
+
+	REQUIRE(std::filesystem::is_regular_file(output / Rod::ProjectExporter::s_ManifestFilename));
 	REQUIRE_FALSE(std::filesystem::exists(output / "old-package.txt"));
-	const auto saved = YAML::LoadFile((output / "Content/Scenes/Startup.rod").string());
-	REQUIRE(saved["Entities"][0]["TagComponent"]["Tag"].as<std::string>() == entity.GetName());
 	REQUIRE(std::ranges::none_of(std::filesystem::directory_iterator(Root), [](const auto& entry) {
 		return entry.path().filename().string().starts_with("Export.tmp-");
 	}));
+}
+
+TEST_CASE_METHOD(ExportFixture, "Export writes the supplied unsaved scene as the startup scene", "[project][export]")
+{
+	const auto output = Root / "Export";
+	SECTION("new package")
+	{}
+	SECTION("existing package")
+	{
+		Rod::ProjectExporter::Export(Source, Runtime, output);
+	}
+	Rod::Scene scene;
+	const auto entity = scene.CreateEntity("Unsaved entity");
+
+	Rod::ProjectExporter::Export(Source, Runtime, output, scene);
+
+	const auto saved = YAML::LoadFile((output / "Content/Scenes/Startup.rod").string());
+	REQUIRE(saved["Entities"][0]["TagComponent"]["Tag"].as<std::string>() == entity.GetName());
 }
 
 TEST_CASE_METHOD(ExportFixture, "Export rejects destinations that could overwrite source files", "[project][export]")

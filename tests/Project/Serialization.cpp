@@ -5,7 +5,7 @@
 #include "Rod/Project/ProjectInitializer.h"
 #include "Rod/Project/ProjectSerializer.h"
 #include "Rod/Renderer/RenderDevice.h"
-#include "Rod/Scene/Entity.h"
+#include "Rod/Scene/Entity.h" // IWYU pragma: keep
 #include "Rod/Scene/Scene.h"
 #include "Rod/Scene/SceneSerializer.h"
 
@@ -37,7 +37,7 @@ namespace {
 
 TEST_CASE_METHOD(ProjectSerializationFixture, "Project manifests round trip all properties", "[project][serialization]")
 {
-	Rod::ProjectProperties properties{
+	const Rod::ProjectProperties properties{
 	    .Name = "Game: \"one\"\n# project",
 	    .AssetsPath = "Game Assets",
 	    .StartupScenePath = "Scenes/Opening Scene.rod",
@@ -50,10 +50,6 @@ TEST_CASE_METHOD(ProjectSerializationFixture, "Project manifests round trip all 
 	{
 		WriteManifest("Name: Previous project\n");
 	}
-	SECTION("absolute shader directory")
-	{
-		properties.ShadersPath = ManifestPath().parent_path() / "External Shaders";
-	}
 	const Rod::Project original{ManifestPath(), properties};
 	Rod::ProjectSerializer::Serialize(original);
 
@@ -65,6 +61,22 @@ TEST_CASE_METHOD(ProjectSerializationFixture, "Project manifests round trip all 
 	REQUIRE(restored.GetProperties().ScriptsProjectPath == properties.ScriptsProjectPath);
 	REQUIRE(restored.GetProperties().ShadersPath == properties.ShadersPath);
 	REQUIRE(restored.GetShadersPath() == ManifestPath().parent_path() / properties.ShadersPath);
+}
+
+TEST_CASE_METHOD(
+    ProjectSerializationFixture,
+    "Project manifests preserve an absolute shader directory",
+    "[project][serialization]")
+{
+	const auto shaders = ManifestPath().parent_path() / "External Shaders";
+	const Rod::Project original{ManifestPath(), {.ShadersPath = shaders}};
+	Rod::ProjectSerializer::Serialize(original);
+	Rod::Project restored{ManifestPath(), {}};
+
+	Rod::ProjectSerializer::Deserialize(restored);
+
+	REQUIRE(restored.GetProperties().ShadersPath == shaders);
+	REQUIRE(restored.GetShadersPath() == shaders);
 }
 
 TEST_CASE_METHOD(
@@ -104,10 +116,7 @@ TEST_CASE_METHOD(
 	REQUIRE(project.GetProperties().ShadersPath == original.ShadersPath);
 }
 
-TEST_CASE_METHOD(
-    ProjectSerializationFixture,
-    "New projects create usable defaults without overwriting files",
-    "[project]")
+TEST_CASE_METHOD(ProjectSerializationFixture, "New projects resolve default paths", "[project]")
 {
 	const Rod::Project project{ManifestPath(), {}};
 	const auto root = project.GetDirectory();
@@ -115,15 +124,37 @@ TEST_CASE_METHOD(
 	REQUIRE(project.GetStartupScenePath() == root / "Assets/Scenes/Main.rod");
 	REQUIRE(project.GetScriptProjectPath() == root / "Assets/Scripts/Game.csproj");
 	REQUIRE(project.GetShadersPath() == std::filesystem::absolute("RodAssets/Shaders").lexically_normal());
+}
+
+TEST_CASE_METHOD(ProjectSerializationFixture, "Project initialization creates the default files", "[project]")
+{
+	const Rod::Project project{ManifestPath(), {}};
+
 	Rod::ProjectInitializer::CreateDefaultFiles(project);
+
 	REQUIRE(std::filesystem::is_directory(project.GetAssetsPath()));
 	REQUIRE(std::filesystem::is_regular_file(project.GetStartupScenePath()));
 	REQUIRE(std::filesystem::is_regular_file(project.GetScriptProjectPath()));
+}
+
+TEST_CASE_METHOD(ProjectSerializationFixture, "The default startup scene contains a primary camera", "[project]")
+{
+	const Rod::Project project{ManifestPath(), {}};
+	Rod::ProjectInitializer::CreateDefaultFiles(project);
 	Rod::Scene scene;
 	const Rod::SceneSerializer serializer(scene, project.GetDirectory());
-	REQUIRE_NOTHROW(serializer.DeserializeText(project.GetStartupScenePath().string(), Rod::RenderDevice{}));
-	const Rod::Entity camera = scene.FindPrimaryCamera();
-	REQUIRE(camera);
+	serializer.DeserializeText(project.GetStartupScenePath().string(), Rod::RenderDevice{});
+
+	REQUIRE(scene.FindPrimaryCamera());
+}
+
+TEST_CASE_METHOD(
+    ProjectSerializationFixture,
+    "Project initialization preserves an existing script project",
+    "[project]")
+{
+	const Rod::Project project{ManifestPath(), {}};
+	std::filesystem::create_directories(project.GetScriptProjectPath().parent_path());
 	std::ofstream file(project.GetScriptProjectPath());
 	file << "preserve this content";
 	file.close();

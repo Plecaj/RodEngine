@@ -4,6 +4,7 @@
 
 #include "Rod/Core/InputState.h"
 #include "Rod/Core/KeyCodes.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Math/Math.h"
 #include "Rod/Scene/Components.h"
 
@@ -16,6 +17,9 @@ namespace Rod {
 
 	void ViewportPanel::OnImGuiRender(const RenderContext& context)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2{0, 0});
 		ImGui::Begin("Viewport", nullptr, ImGuiWindowFlags_NoTitleBar);
 		const auto viewportOffset = ImGui::GetCursorPos();
@@ -44,6 +48,9 @@ namespace Rod {
 
 	auto ViewportPanel::AcceptSceneDrop(const std::filesystem::path& assetsPath) -> std::filesystem::path
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		std::filesystem::path sceneToOpen;
 		if (ImGui::BeginDragDropTarget())
 		{
@@ -56,6 +63,9 @@ namespace Rod {
 
 	auto ViewportPanel::GetCameraMatrices(const RenderContext& context) -> std::optional<CameraMatrices>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (context.State == SceneState::Edit)
 		{
 			return CameraMatrices{
@@ -74,6 +84,9 @@ namespace Rod {
 
 	void ViewportPanel::DrawGizmo(const RenderContext& context)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity selectedEntity = context.SelectedEntity;
 		if (!selectedEntity || context.GizmoType == -1)
 			return;

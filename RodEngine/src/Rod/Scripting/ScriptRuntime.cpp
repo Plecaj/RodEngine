@@ -2,6 +2,7 @@
 
 #include "ScriptRuntime.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Utils/FunctionPointerCast.h"
 #include "ScriptInterop.h"
 
@@ -18,6 +19,9 @@ namespace Rod {
 
 		[[nodiscard]] auto GetHostFxrPath() -> std::filesystem::path
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			size_t size = 0;
 			get_hostfxr_path(nullptr, &size, nullptr);
 			std::vector<char_t> path(size);
@@ -28,6 +32,9 @@ namespace Rod {
 
 		[[nodiscard]] auto GetHostFxrLibrary() -> std::shared_ptr<const SharedLibrary>
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			static const auto library = std::make_shared<const SharedLibrary>(GetHostFxrPath());
 			return library;
 		}
@@ -41,6 +48,9 @@ namespace Rod {
 
 	auto ScriptRuntime::operator=(ScriptRuntime&& other) noexcept -> ScriptRuntime&
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (this != &other)
 		{
 			m_HostFxr = std::move(other.m_HostFxr);
@@ -55,6 +65,9 @@ namespace Rod {
 	    const std::filesystem::path& coreAssemblyPath)
 	    : m_HostFxr(GetHostFxrLibrary())
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (runtimeConfigPath.empty() || coreAssemblyPath.empty())
 			throw std::runtime_error("Runtime paths required");
 
@@ -91,6 +104,9 @@ namespace Rod {
 
 	auto ScriptRuntime::GetFunction(const std::string& typeName, const std::string& methodName) const -> void*
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!m_LoadAssemblyAndGetFunctionPointer)
 			return nullptr;
 

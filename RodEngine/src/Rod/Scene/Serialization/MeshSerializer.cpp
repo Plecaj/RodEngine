@@ -1,6 +1,7 @@
 #include "rdpch.h"
 
 #include "ComponentSerializers.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Renderer/Mesh.h"
 #include "Rod/Scene/Components.h"
 #include "YamlVectors.h"
@@ -11,6 +12,9 @@ namespace Rod::SceneSerialization {
 
 	void MeshSerializer::Write(YAML::Emitter& out, const MeshComponent& meshComponent) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		out << YAML::BeginMap;
 		out << YAML::Key << s_AssetKey << YAML::Value
 		    << (meshComponent.Mesh ? Paths.ForSave(meshComponent.Mesh->GetPath()) : "None");
@@ -29,6 +33,9 @@ namespace Rod::SceneSerialization {
 
 	void MeshSerializer::Read(const YAML::Node& node, MeshComponent& mesh, const RenderDevice& device) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto path = ReadAssetPath(node);
 		mesh.SetMesh(path ? CreateRef<Mesh>(device, Paths.ForLoad(*path)) : nullptr);
 
@@ -44,6 +51,9 @@ namespace Rod::SceneSerialization {
 
 	auto MeshSerializer::ReadAssetPath(const YAML::Node& node) -> std::optional<std::string>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return AssetPaths::ReadReference(node[s_AssetKey]);
 	}
 }

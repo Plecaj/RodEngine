@@ -2,6 +2,8 @@
 
 #include "SubTexture2D.h"
 
+#include "Rod/Core/Profiler.h"
+
 namespace Rod {
 
 	SubTexture2D::SubTexture2D(const Ref<Texture2D>& texture, const glm::vec2& min, const glm::vec2& max) noexcept
@@ -14,6 +16,9 @@ namespace Rod {
 	    const glm::vec2 cellSize,
 	    const glm::vec2 spriteSize) noexcept -> SubTexture2D
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		const auto sheetWidth = static_cast<float>(texture->GetWidth());
 		const auto sheetHeight = static_cast<float>(texture->GetHeight());
 

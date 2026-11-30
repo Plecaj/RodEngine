@@ -2,6 +2,7 @@
 
 #include "ProjectSetupPanel.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Project/ProjectInitializer.h"
 #include "Rod/Project/ProjectSerializer.h"
 #include "Rod/Utils/PlatformUtils.h"
@@ -27,6 +28,9 @@ namespace Rod {
 
 	void ProjectSetupPanel::Open()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_Open = true;
 		m_Step = Step::Directory;
 		m_Name.fill('\0');
@@ -37,6 +41,9 @@ namespace Rod {
 
 	void ProjectSetupPanel::ResetDefaultPaths()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const ProjectProperties defaults;
 		m_AssetDirectory = defaults.AssetsPath;
 		m_StartScene = defaults.StartupScenePath;
@@ -46,6 +53,9 @@ namespace Rod {
 
 	auto ProjectSetupPanel::OnImGuiRender() -> std::optional<Project>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr auto titles = std::to_array<const char*>({"Directory", "Project details", "Project files"});
 		const auto stepIndex = static_cast<size_t>(m_Step);
 		const float width = ImGui::GetWindowWidth() - g_FormPadding - g_FormPadding;
@@ -84,6 +94,9 @@ namespace Rod {
 
 	auto ProjectSetupPanel::DrawPathPicker(const char* label, const std::filesystem::path& value) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::PushID(label);
 		ImGui::TextUnformatted(label);
 		const bool browse = ImGui::Button("Browse...", g_ButtonSize);
@@ -99,6 +112,9 @@ namespace Rod {
 	    const char* filter,
 	    const std::filesystem::path& extension)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto selected = filter ? m_FileDialogs.OpenFile(filter, m_Directory.string())
 		                             : m_FileDialogs.SelectFolder(m_Directory.string());
 		if (selected.empty())
@@ -116,6 +132,9 @@ namespace Rod {
 
 	void ProjectSetupPanel::DrawDirectory()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (DrawPathPicker("Project folder", m_Directory))
 		{
 			const auto selected = m_FileDialogs.SelectFolder(m_Directory.string());
@@ -138,6 +157,9 @@ namespace Rod {
 
 	void ProjectSetupPanel::DrawDetails()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::TextUnformatted("Project name");
 		ImGui::SetNextItemWidth(-1.0f);
 		ImGui::InputTextWithHint(
@@ -171,6 +193,9 @@ namespace Rod {
 
 	void ProjectSetupPanel::DrawFiles()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (DrawPathPicker("Start scene", m_StartScene))
 			PickProjectPath(m_StartScene, "Rod Scene (*.rod)\0*.rod\0", ".rod");
 		if (DrawPathPicker("Script project", m_ScriptProject))
@@ -181,6 +206,9 @@ namespace Rod {
 
 	auto ProjectSetupPanel::DrawNavigation() -> std::optional<Project>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr float bottomPadding = 20.0f;
 		const float top = ImGui::GetWindowHeight() - bottomPadding - g_ButtonSize.y;
 		ImGui::SetCursorPos(ImVec2{g_FormPadding, top});
@@ -227,6 +255,9 @@ namespace Rod {
 
 	auto ProjectSetupPanel::CreateProject() const -> Project
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const std::filesystem::path name = ProjectName();
 		if (name.has_parent_path() || name.has_root_path() || name == "." || name == ".." || name.filename().empty())
 			throw std::runtime_error("Project name must be a single file name.");
@@ -259,6 +290,9 @@ namespace Rod {
 
 	auto ProjectSetupPanel::CanContinue() const noexcept -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		switch (m_Step)
 		{
 			case Step::Directory:
@@ -273,6 +307,9 @@ namespace Rod {
 
 	auto ProjectSetupPanel::ProjectName() const -> std::string
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return HasText(m_Name.data()) ? m_Name.data() : m_Directory.filename().string();
 	}
 

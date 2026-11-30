@@ -2,6 +2,7 @@
 
 #include "ImGuiSession.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/Window.h"
 #include "Rod/ImGui/ImGuiFlags.h"
 #include "backends/imgui_impl_glfw.h"
@@ -75,6 +76,9 @@ namespace Rod {
 
 	ImGuiSession::ImGuiSession(const Window& window)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		IMGUI_CHECKVERSION();
 		ImGui::CreateContext();
 		try
@@ -122,6 +126,9 @@ namespace Rod {
 
 	ImGuiSession::~ImGuiSession()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui_ImplOpenGL3_Shutdown();
 		ImGui_ImplGlfw_Shutdown();
 		ImGui::DestroyContext();
@@ -129,6 +136,9 @@ namespace Rod {
 
 	void ImGuiSession::Begin()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
@@ -137,6 +147,9 @@ namespace Rod {
 
 	void ImGuiSession::End(bool drawable)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::Render();
 		if (drawable)
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -154,6 +167,9 @@ namespace Rod {
 
 	void ImGuiSession::SetDarkThemeColors()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGuiStyle& style = ImGui::GetStyle();
 		style.WindowPadding = g_WindowPadding;
 		style.FramePadding = g_FramePadding;

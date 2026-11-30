@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Rod/Core/Profiler.h"
+
 #include <csignal>
 #include <memory>
 #include <utility>
@@ -71,6 +73,9 @@ namespace Rod {
 	template <typename T, typename... Args>
 	[[nodiscard]] auto CreateRef(Args&&... args) -> Ref<T>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return std::make_shared<T>(std::forward<Args>(args)...);
 	}
 

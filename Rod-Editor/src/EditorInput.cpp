@@ -5,6 +5,7 @@
 #include "EditorCommands.h"
 #include "EditorInteractionState.h"
 #include "Rod/Core/KeyCodes.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Events/Event.h"
 
 #include "imgui.h" // IWYU pragma: keep
@@ -19,6 +20,9 @@ namespace Rod {
 
 	void EditorInput::HandleKey(const KeyChanged& key) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const bool controlPressed = key.Mods.Control;
 		const bool shiftPressed = key.Mods.Shift;
 

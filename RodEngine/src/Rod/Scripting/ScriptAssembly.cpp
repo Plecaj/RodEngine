@@ -2,6 +2,7 @@
 
 #include "ScriptAssembly.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Scripting/ScriptClass.h"
 #include "Rod/Scripting/ScriptField.h"
 
@@ -14,6 +15,9 @@ namespace Rod {
 
 		[[nodiscard]] auto ScriptFieldTypeFromString(const std::string& type) -> ScriptFieldType
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			static const std::unordered_map<std::string, ScriptFieldType> fieldTypes = {
 			    {"Single", ScriptFieldType::Float},
 			    {"Double", ScriptFieldType::Double},
@@ -42,6 +46,9 @@ namespace Rod {
 	ScriptAssembly::ScriptAssembly(const std::filesystem::path& assemblyPath, const std::string& metadataJson)
 	    : m_AssemblyPath(assemblyPath)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		try
 		{
 			const auto metadata = nlohmann::json::parse(metadataJson);
@@ -92,11 +99,17 @@ namespace Rod {
 
 	auto ScriptAssembly::HasClass(const std::string& className) const -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return m_Classes.contains(className);
 	}
 
 	auto ScriptAssembly::GetClass(const std::string& className) -> std::optional<ScriptClass&>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto scriptClass = m_Classes.find(className);
 		if (scriptClass == m_Classes.end())
 			return std::nullopt;

@@ -4,6 +4,7 @@
 
 #include "EditorInteractionState.h"
 #include "EditorSceneManager.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Project/Project.h"
 #include "Rod/Project/ProjectExporter.h"
 #include "Rod/Scripting/ScriptBuilder.h"
@@ -23,6 +24,9 @@ namespace Rod {
 
 	void EditorCommands::NewScene() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Stop();
 		m_Scenes.NewScene();
 		ClearEntityReferences();
@@ -30,12 +34,18 @@ namespace Rod {
 
 	void EditorCommands::ClearEntityReferences() const noexcept
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_Interaction.SelectedEntity = {};
 		m_Interaction.HoveredEntity = {};
 	}
 
 	void EditorCommands::OpenScene() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const std::string filepath = m_FileDialogs.OpenFile("Rod Scene (*.rod)\0*.rod\0");
 		if (!filepath.empty())
 			OpenScene(filepath);
@@ -43,6 +53,9 @@ namespace Rod {
 
 	void EditorCommands::OpenScene(const std::filesystem::path& path) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		try
 		{
 			const bool wasPlaying = m_Scenes.GetState() == SceneState::Play;
@@ -59,6 +72,9 @@ namespace Rod {
 
 	void EditorCommands::SaveScene() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_Scenes.GetScenePath().empty())
 		{
 			SaveSceneAs();
@@ -77,6 +93,9 @@ namespace Rod {
 
 	void EditorCommands::SaveSceneAs() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const std::string filepath = m_FileDialogs.SaveFile("Rod Scene (*.rod)\0*.rod\0");
 		if (!filepath.empty())
 		{
@@ -93,6 +112,9 @@ namespace Rod {
 
 	void EditorCommands::ExportGame() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		try
 		{
 			const auto scripts = ScriptBuilder::BuildProject(m_Project.GetScriptProjectPath());
@@ -115,6 +137,9 @@ namespace Rod {
 
 	void EditorCommands::Play() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_Scenes.GetState() != SceneState::Edit)
 			return;
 
@@ -125,6 +150,9 @@ namespace Rod {
 
 	void EditorCommands::Stop() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_Scenes.GetState() != SceneState::Play)
 			return;
 

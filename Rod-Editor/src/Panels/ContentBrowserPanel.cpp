@@ -2,6 +2,7 @@
 
 #include "ContentBrowserPanel.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Renderer/RenderDevice.h"
 
 #include <imgui.h>
@@ -12,6 +13,9 @@ namespace Rod {
 
 		auto DrawBackButton(const char* id, const ImVec2& size) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			constexpr float cornerRadius = 4.0f;
 			constexpr float arrowWingScale = 0.65f;
 			constexpr float stroke = 1.8f;
@@ -54,6 +58,9 @@ namespace Rod {
 
 		void SetupGridLayout(float thumbnailSize, float padding)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const float cellSize = thumbnailSize + padding;
 
 			const ImVec2 panelSize = ImGui::GetContentRegionAvail();
@@ -64,6 +71,9 @@ namespace Rod {
 
 		void DrawIconButton(const std::string& id, const Texture2D& icon, float size)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			constexpr auto buttonColors = std::to_array<std::pair<ImGuiCol, ImVec4>>({
 			    {ImGuiCol_Button, {0.11f, 0.13f, 0.16f, 1.0f}},
 			    {ImGuiCol_ButtonHovered, {0.18f, 0.21f, 0.25f, 1.0f}},
@@ -88,6 +98,9 @@ namespace Rod {
 		    const std::filesystem::path& relativePath,
 		    const std::string& filename)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (ImGui::BeginDragDropSource())
 			{
 				const std::string itemPath = relativePath.string();
@@ -99,6 +112,9 @@ namespace Rod {
 
 		[[nodiscard]] auto DragDropPayloadType(const std::filesystem::path& extension) -> const char*
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (extension == ".rod")
 				return "CONTENT_BROWSER_SCENE_ITEM";
 			if (extension == ".png")
@@ -112,12 +128,18 @@ namespace Rod {
 	ContentBrowserPanel::ContentBrowserPanel(const std::filesystem::path& assetsPath, const RenderDevice& device)
 	    : m_AssetsPath(assetsPath), m_CurrentDirectory(assetsPath)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_DirectoryIcon = device.LoadTexture2D("RodAssets/Textures/DirectoryIcon.png");
 		m_FileIcon = device.LoadTexture2D("RodAssets/Textures/FileIcon.png");
 	}
 
 	void ContentBrowserPanel::OnImGuiRender()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::Begin("Content Browser");
 
 		DrawNavigationBar();
@@ -134,6 +156,9 @@ namespace Rod {
 
 	void ContentBrowserPanel::DrawNavigationBar()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr ImVec2 backButtonSize{34.0f, 28.0f};
 		constexpr float horizontalSpacing = 10.0f;
 		constexpr float verticalSpacing = 4.0f;
@@ -153,6 +178,9 @@ namespace Rod {
 
 	void ContentBrowserPanel::DrawDirectoryContents(float thumbnailSize)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		for (const auto& directoryEntry : std::filesystem::directory_iterator(m_CurrentDirectory))
 		{
 			const auto& path = directoryEntry.path();

@@ -2,6 +2,7 @@
 
 #include "FileUtils.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/UUID.h"
 
 #include <fstream>
@@ -13,6 +14,9 @@ namespace Rod {
 
 	void WriteTextFile(const std::filesystem::path& path, std::string_view text)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (path.empty() || path.filename().empty())
 			throw std::runtime_error("Filename required | File unchanged.");
 

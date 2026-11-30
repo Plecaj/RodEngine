@@ -1,5 +1,6 @@
 #include "rdpch.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Utils/Process.h"
 
 // NOLINTBEGIN(misc-include-cleaner)
@@ -12,13 +13,22 @@ namespace Rod {
 	namespace {
 		struct HandleDeleter
 		{
-			void operator()(void* handle) const { CloseHandle(handle); }
+			void operator()(void* handle) const
+			{
+				static constexpr auto profileLocation = ::Rod::Profiling::Location();
+				[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
+				CloseHandle(handle);
+			}
 		};
 
 		using Handle = std::unique_ptr<void, HandleDeleter>;
 
 		auto QuoteArgument(const std::string& argument) -> std::wstring
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			constexpr size_t quoteEscapeMultiplier = 2;
 			const int size = MultiByteToWideChar(
 			    CP_UTF8,
@@ -55,6 +65,9 @@ namespace Rod {
 
 		auto BuildCommand(const std::vector<std::string>& arguments) -> std::wstring
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			std::wstring command;
 			for (const auto& argument : arguments)
 			{
@@ -67,6 +80,9 @@ namespace Rod {
 
 		auto ReadPipe(HANDLE readPipe) -> std::string
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			constexpr size_t outputBufferSize = 4096;
 			std::array<char, outputBufferSize> buffer{};
 			DWORD count = 0;
@@ -79,6 +95,9 @@ namespace Rod {
 
 	auto Process::Start(const std::vector<std::string>& arguments) -> ProcessResult
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (arguments.empty())
 			return {.ExitCode = -1, .Output = "No executable specified."};
 
@@ -104,6 +123,9 @@ namespace Rod {
 
 	auto Process::Run(const std::vector<std::string>& arguments, bool captureErrors) -> ProcessResult
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (arguments.empty())
 			return {.ExitCode = -1, .Output = "No executable specified."};
 

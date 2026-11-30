@@ -2,6 +2,7 @@
 
 #include "ProjectInitializer.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Scene/Components.h"
 #include "Rod/Scene/Entity.h"
 #include "Rod/Scene/Scene.h"
@@ -16,6 +17,9 @@ namespace Rod {
 	namespace {
 		void RequireProjectPath(const std::filesystem::path& path, const std::filesystem::path& root)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const auto relative = std::filesystem::weakly_canonical(path).lexically_relative(root);
 			if (relative.empty() || relative.has_root_path() || std::ranges::find(relative, "..") != relative.end())
 				throw std::runtime_error("Choose a path inside the project folder.");
@@ -23,6 +27,9 @@ namespace Rod {
 
 		void ValidateFile(const std::filesystem::path& path, const char* extension, bool isDefault)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (path.extension() != extension)
 				throw std::runtime_error(std::string("Choose a ") + extension + " file.");
 			if (!std::filesystem::is_regular_file(path) && (!isDefault || std::filesystem::exists(path)))
@@ -31,6 +38,9 @@ namespace Rod {
 
 		auto EscapeXml(std::string_view value) -> std::string
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			std::string result;
 			for (const char character : value)
 			{
@@ -62,6 +72,9 @@ namespace Rod {
 
 	void ProjectInitializer::CreateDefaultFiles(const Project& project)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto root = std::filesystem::canonical(project.GetDirectory());
 		const auto assets = project.GetAssetsPath();
 		const auto scene = project.GetStartupScenePath();

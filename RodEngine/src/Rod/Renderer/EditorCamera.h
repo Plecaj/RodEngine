@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Camera.h"
+#include "Rod/Core/Profiler.h"
 
 #include <glm/glm.hpp>
 
@@ -24,13 +25,22 @@ namespace Rod {
 
 		void SetViewportSize(float width, float height) noexcept
 		{
+			static constexpr auto profileLocation = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<profileLocation> profileZone;
+
 			m_ViewportWidth = width;
 			m_ViewportHeight = height;
 			UpdateProjection();
 		}
 
 		[[nodiscard]] auto GetViewMatrix() const noexcept -> const glm::mat4& { return m_ViewMatrix; }
-		[[nodiscard]] auto GetViewProjection() const noexcept -> glm::mat4 { return GetProjection() * m_ViewMatrix; }
+		[[nodiscard]] auto GetViewProjection() const noexcept -> glm::mat4
+		{
+			static constexpr auto profileLocation = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<profileLocation> profileZone;
+
+			return GetProjection() * m_ViewMatrix;
+		}
 
 		[[nodiscard]] auto GetUpDirection() const noexcept -> glm::vec3;
 		[[nodiscard]] auto GetRightDirection() const noexcept -> glm::vec3;

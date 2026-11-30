@@ -2,6 +2,7 @@
 
 #include "AppMain.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Project/ProjectSerializer.h"
 
 #include <span>
@@ -11,6 +12,9 @@ namespace Rod {
 
 	auto ReadProject(int argc, char** argv) -> std::optional<Project>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (argc <= 1)
 			return std::nullopt;
 		if (argc != 2)

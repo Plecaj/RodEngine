@@ -2,11 +2,16 @@
 
 #include "InputState.h"
 
+#include "Rod/Core/Profiler.h"
+
 namespace Rod {
 
 	// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 	void InputState::Update(std::span<const Event> events, glm::vec2 cursor) noexcept
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		bool focusChanged = false;
 		for (const Event& event : events)
 		{

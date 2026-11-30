@@ -12,6 +12,7 @@ option(ROD_BUILD_EDITOR "Build the Rod editor executable." ON)
 option(ROD_BUILD_LAUNCHER "Build the Rod project launcher executable." ON)
 option(ROD_BUILD_RUNTIME "Build the standalone Rod runtime executable." ON)
 option(ROD_WARNINGS_AS_ERRORS "Treat RodEngine warnings as errors." OFF)
+option(ROD_ENABLE_TRACY "Enable Tracy CPU and OpenGL GPU profiling." OFF)
 option(BUILD_TESTING "Build RodEngine tests." OFF)
 
 include(CTest)

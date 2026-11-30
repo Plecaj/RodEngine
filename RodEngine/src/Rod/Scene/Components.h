@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Rod/Core/Core.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/UUID.h"
 #include "Rod/Renderer/Material.h"
 #include "Rod/Renderer/Mesh.h"
@@ -45,6 +46,9 @@ namespace Rod {
 
 		[[nodiscard]] auto GetTransform() const noexcept -> glm::mat4
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const glm::mat4 rotation = glm::rotate(glm::mat4(1.0f), Rotation.x, {1, 0, 0}) *
 			                           glm::rotate(glm::mat4(1.0f), Rotation.y, {0, 1, 0}) *
 			                           glm::rotate(glm::mat4(1.0f), Rotation.z, {0, 0, 1});
@@ -70,6 +74,9 @@ namespace Rod {
 
 		void SetMesh(Ref<Rod::Mesh> mesh) noexcept
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			Mesh = std::move(mesh);
 			Material = Mesh ? Mesh->GetMaterial() : Rod::Material{};
 		}

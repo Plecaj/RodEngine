@@ -2,12 +2,17 @@
 
 #include "GuidePanel.h"
 
+#include "Rod/Core/Profiler.h"
+
 #include "imgui.h"
 
 namespace Rod {
 
 	void GuidePanel::OnImGuiRender()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::Begin("Guide");
 
 		if (ImGui::CollapsingHeader("Gizmos"))

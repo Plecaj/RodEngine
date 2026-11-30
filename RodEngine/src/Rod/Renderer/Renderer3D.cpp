@@ -3,6 +3,7 @@
 #include "Renderer3D.h"
 
 #include "RenderDevice.h"
+#include "Rod/Platform/OpenGL/OpenGLProfiler.h"
 #include "ShaderLoader.h"
 
 #include <glm/ext/matrix_clip_space.hpp>
@@ -72,6 +73,9 @@ namespace Rod {
 
 	auto Renderer3D::GetFrustumCornersWorldSpace(const glm::mat4& viewProjection) -> Renderer3D::FrustumCorners
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		const glm::mat4 inv = glm::inverse(viewProjection);
 		FrustumCorners corners;
 		size_t index = 0;
@@ -99,6 +103,9 @@ namespace Rod {
 
 	void Renderer3D::LimitFrustumDepth(FrustumCorners& corners, float maxDistance)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		glm::vec3 nearCenter(0.0f);
 		glm::vec3 farCenter(0.0f);
 
@@ -135,6 +142,9 @@ namespace Rod {
 	    const glm::vec3& lightDirection,
 	    const glm::mat4& cameraViewProjection) -> glm::mat4
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		auto corners = GetFrustumCornersWorldSpace(cameraViewProjection);
 		LimitFrustumDepth(corners, s_MaxShadowDistance);
 
@@ -182,6 +192,9 @@ namespace Rod {
 	      m_MaterialUBO(device.CreateUniformBuffer(sizeof(MaterialData))), m_Shader(shaders.Load("3D.glsl")),
 	      m_ShadowShader(shaders.Load("Shadow.glsl"))
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		static_assert(sizeof(LightUniform) == sizeof(glm::vec4) * 2);
 		static_assert(offsetof(LightsData, Lights) == sizeof(glm::vec4));
 		static_assert(sizeof(LightsData) == sizeof(glm::vec4) + (sizeof(LightUniform) * s_MaxLightCount));
@@ -195,6 +208,9 @@ namespace Rod {
 
 	void Renderer3D::Begin(const glm::mat4& viewProjection, std::span<const DirectionalLight> lights)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		m_ViewProjection = viewProjection;
 		m_DrawCommands.clear();
 		SetupLights(lights);
@@ -202,6 +218,9 @@ namespace Rod {
 
 	void Renderer3D::End()
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		DepthPass();
 		GeometryPass();
 		m_DrawCommands.clear();
@@ -209,6 +228,9 @@ namespace Rod {
 
 	void Renderer3D::Submit(const Ref<Mesh>& mesh, const glm::mat4& transform, const Material& material, int entityID)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		if (mesh)
 		{
 			m_DrawCommands.push_back(
@@ -218,6 +240,10 @@ namespace Rod {
 
 	void Renderer3D::GeometryPass()
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> cpuZone;
+		[[maybe_unused]] const Profiling::GpuZone<location> gpuZone;
+
 		m_Shader->Bind();
 		m_LightsUBO->BindBase(s_LightsBinding);
 		m_ShadowUBO->BindBase(s_ShadowBinding);
@@ -255,6 +281,9 @@ namespace Rod {
 
 	void Renderer3D::SetupLights(std::span<const DirectionalLight> lights)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		const auto lightCount = static_cast<uint32_t>(std::min(lights.size(), s_MaxLightCount));
 
 		if (m_DepthMaps.size() < lightCount)
@@ -296,6 +325,10 @@ namespace Rod {
 	{
 		if (m_LightSpaceMatrices.empty() || m_DrawCommands.empty())
 			return;
+
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> cpuZone;
+		[[maybe_unused]] const Profiling::GpuZone<location> gpuZone;
 
 		const RestoreRenderTarget restore(m_Device);
 

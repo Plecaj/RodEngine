@@ -3,6 +3,7 @@
 #include "LauncherLayout.h"
 
 #include "RecentProjects.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/ImGui/ImGuiFlags.h"
 #include "Rod/Renderer/RenderDevice.h"
 
@@ -23,6 +24,9 @@ namespace Rod {
 
 	void LauncherLayout::OnImGuiRender(const RecentProjects& recentProjects, const Actions& actions)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const ImGuiViewport& viewport = *ImGui::GetMainViewport();
 		ImGui::SetNextWindowPos(viewport.Pos);
 		ImGui::SetNextWindowSize(viewport.Size);
@@ -58,6 +62,9 @@ namespace Rod {
 	auto LauncherLayout::DrawRecentProjects(const RecentProjects& recentProjects) const
 	    -> std::optional<std::filesystem::path>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr float headingTop = 220.0f;
 		constexpr float rowsTop = 248.0f;
 		constexpr float visibleRowCount = 3.0f;
@@ -85,6 +92,9 @@ namespace Rod {
 
 	auto LauncherLayout::DrawRecentProject(const RecentProject& project) const -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr ImVec2 nameOffset{28.0f, 6.0f};
 		constexpr ImVec2 iconOffset{8.0f, 26.0f};
 		constexpr float pathTop = 29.0f;
@@ -132,6 +142,9 @@ namespace Rod {
 
 	auto LauncherLayout::DrawProjectActions() -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr float centerOffset = 0.185f;
 		constexpr float cardTop = 48.0f;
 		constexpr float dividerY = 196.0f;
@@ -153,6 +166,9 @@ namespace Rod {
 
 	void LauncherLayout::ReportProjectError(std::optional<std::string> error)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (error)
 		{
 			m_Error = std::move(*error);
@@ -162,6 +178,9 @@ namespace Rod {
 
 	void LauncherLayout::DrawProjectResult() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr float dialogWidth = 500.0f;
 		ImGui::SetNextWindowSize(ImVec2{dialogWidth, 0.0f}, ImGuiCond_Appearing);
 		if (ImGui::BeginPopupModal("Project", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
@@ -175,6 +194,9 @@ namespace Rod {
 
 	auto LauncherLayout::DrawActionCard(const char* label, ProjectAction action) const -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr float iconTop = 38.0f;
 		constexpr float labelTop = 66.0f;
 		ImGui::PushID(label);
@@ -196,6 +218,9 @@ namespace Rod {
 	void
 	LauncherLayout::DrawActionIcon(ImDrawList& drawList, ProjectAction action, const ImVec2& center, ImU32 color) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (action == ProjectAction::New)
 		{
 			constexpr float radius = 9.0f;
@@ -210,6 +235,9 @@ namespace Rod {
 
 	void LauncherLayout::DrawFolderIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color, float scale) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr float halfSize = 16.0f;
 		const float radius = halfSize * scale;
 		drawList.AddImage(

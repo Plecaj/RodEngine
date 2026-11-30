@@ -3,6 +3,7 @@
 #include "EditorApp.h"
 #include "Rod/Core/AppMain.h"
 #include "Rod/Core/DesktopHost.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/ImGui/ImGuiSession.h"
 #include "Rod/Renderer/RenderDevice.h"
 #include "Rod/Renderer/SceneRenderer.h"
@@ -12,7 +13,13 @@
 
 auto main(int argc, char* argv[]) -> int
 {
+	static constexpr auto profileLocation = ::Rod::Profiling::Location();
+	[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 	return Rod::RunMain([&] {
+		static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 		const auto project = Rod::ReadProject(argc, argv);
 		if (!project)
 			throw std::invalid_argument("Project must be provided for editor");

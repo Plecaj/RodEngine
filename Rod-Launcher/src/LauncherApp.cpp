@@ -3,6 +3,7 @@
 #include "LauncherApp.h"
 
 #include "Rod/Core/DesktopHost.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Project/Project.h"
 #include "Rod/Project/ProjectSerializer.h"
 #include "Rod/Utils/Process.h"
@@ -15,6 +16,9 @@ namespace Rod {
 	LauncherApp::LauncherApp(DesktopHost& host, const RenderDevice& device)
 	    : m_Host(host), m_FileDialogs(host.GetWindow()), m_Layout(m_FileDialogs, device)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		try
 		{
 			m_RecentProjectsPath = Platform::GetExecutablePath().parent_path() / "RecentProjects.yaml";
@@ -28,6 +32,9 @@ namespace Rod {
 
 	void LauncherApp::Draw()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_Layout.OnImGuiRender(
 		    m_RecentProjects,
 		    {
@@ -38,6 +45,9 @@ namespace Rod {
 
 	auto LauncherApp::OpenProject(std::filesystem::path manifestPath) -> std::optional<std::string>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		try
 		{
 			if (manifestPath.empty())
@@ -57,6 +67,9 @@ namespace Rod {
 
 	auto LauncherApp::LaunchEditor(const Project& project) -> std::optional<std::string>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		try
 		{
 			const auto executable = std::filesystem::current_path() / "Rod-Editor" ROD_EXECUTABLE_SUFFIX;

@@ -2,6 +2,7 @@
 
 #include "ToolbarPanel.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/ImGui/ImGuiFlags.h"
 #include "Rod/Renderer/RenderDevice.h"
 
@@ -16,6 +17,9 @@ namespace Rod {
 
 	void ToolbarPanel::OnImGuiRender(SceneState sceneState, ImGuiID dockID, const Actions& actions) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr ImVec2 windowPadding{0, 2};
 		constexpr float buttonAlpha = 0.5f;
 		constexpr float buttonInset = 4.0f;

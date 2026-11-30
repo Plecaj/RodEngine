@@ -2,6 +2,8 @@
 
 #include "ShaderCache.h"
 
+#include "Rod/Core/Profiler.h"
+
 #include <fstream>
 #include <limits>
 #include <random>
@@ -18,11 +20,17 @@ namespace Rod {
 
 	auto ShaderCache::PathFor(uint64_t key) const -> std::filesystem::path
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		return m_Directory / ("rod-" + std::to_string(key) + ".spv");
 	}
 
 	auto ShaderCache::Load(uint64_t key) const -> std::optional<std::vector<uint32_t>>
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		std::ifstream input(PathFor(key), std::ios::binary | std::ios::ate);
 		if (!input)
 			return std::nullopt;
@@ -44,6 +52,9 @@ namespace Rod {
 
 	auto ShaderCache::Store(uint64_t key, std::span<const uint32_t> words) const -> bool
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		const auto maxBytes = std::numeric_limits<std::streamsize>::max();
 		if (words.size() < g_SpirvHeaderWords || words.front() != g_SpirvMagic ||
 		    std::cmp_greater(words.size(), maxBytes / sizeof(uint32_t)))

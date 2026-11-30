@@ -3,6 +3,7 @@
 #include "ProjectSerializer.h"
 
 #include "Project.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Utils/FileUtils.h"
 
 #include <yaml-cpp/yaml.h> // IWYU pragma: keep
@@ -14,6 +15,9 @@ namespace Rod {
 
 	void ProjectSerializer::Serialize(const Project& project)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto& manifestPath = project.GetManifestPath();
 		const auto& properties = project.GetProperties();
 		YAML::Emitter out;
@@ -31,6 +35,9 @@ namespace Rod {
 
 	void ProjectSerializer::Deserialize(Project& project)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto& manifestPath = project.GetManifestPath();
 		try
 		{

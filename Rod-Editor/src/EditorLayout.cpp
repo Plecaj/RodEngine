@@ -6,6 +6,7 @@
 #include "EditorInteractionState.h"
 #include "EditorSceneManager.h"
 #include "EditorViewport.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/ImGui/ImGuiFlags.h"
 #include "Rod/Project/Project.h"
 
@@ -32,12 +33,18 @@ namespace Rod {
 
 	void EditorLayout::OnImGuiRender(float deltaTime)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		RenderTitlebar();
 		RenderDockspace(deltaTime);
 	}
 
 	void EditorLayout::RenderPanels(float deltaTime)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_SceneHierarchyPanel.OnImGuiRender(m_Scenes.GetActiveScene());
 		m_ContentBrowserPanel.OnImGuiRender();
 		m_PerformancePanel.OnImGuiRender(deltaTime);
@@ -55,6 +62,9 @@ namespace Rod {
 
 	void EditorLayout::SetupDefaultDockLayout(ImGuiID dockspaceID)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const ImGuiDockNode* dockNode = ImGui::DockBuilderGetNode(dockspaceID);
 		if (dockNode == nullptr)
 		{
@@ -122,6 +132,9 @@ namespace Rod {
 
 	void EditorLayout::RenderTitlebar() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto titlebarHeight = static_cast<float>(m_TitlebarPanel.GetHeight());
 		const ImGuiViewport& viewport = *ImGui::GetMainViewport();
 
@@ -150,6 +163,9 @@ namespace Rod {
 
 	void EditorLayout::RenderDockspace(float deltaTime)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr int fullscreenStyleCount = 2;
 		constexpr float dockMinimumWidth = 370.0f;
 		constexpr float panelMinimumWidth = 32.0f;

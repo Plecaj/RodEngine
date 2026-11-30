@@ -1,5 +1,6 @@
 #include "rdpch.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Utils/Process.h"
 
 #include <cerrno>
@@ -16,6 +17,9 @@ namespace Rod {
 	namespace {
 		auto BuildArguments(const std::vector<std::string>& arguments) -> std::vector<char*>
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			std::vector<char*> argv;
 			argv.reserve(arguments.size() + 1);
 			for (const auto& argument : arguments)
@@ -31,6 +35,9 @@ namespace Rod {
 
 	auto Process::Start(const std::vector<std::string>& arguments) -> ProcessResult
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (arguments.empty())
 			return {.ExitCode = -1, .Output = "No executable specified."};
 
@@ -54,6 +61,9 @@ namespace Rod {
 
 	auto Process::Run(const std::vector<std::string>& arguments, bool captureErrors) -> ProcessResult
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (arguments.empty())
 			return {.ExitCode = -1, .Output = "No executable specified."};
 

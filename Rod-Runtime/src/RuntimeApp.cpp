@@ -4,6 +4,7 @@
 
 #include "Rod/Core/DesktopHost.h"
 #include "Rod/Core/KeyCodes.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Project/Project.h"
 #include "Rod/Renderer/RenderDevice.h"
 #include "Rod/Renderer/SceneRenderer.h"
@@ -21,6 +22,9 @@ namespace Rod {
 	    SceneRenderer& renderer)
 	    : m_Host(host), m_Device(device), m_Renderer(renderer)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		try
 		{
 			ScriptEngine::Init(project, host.GetInput(), device, ScriptEngine::Mode::Runtime);
@@ -43,6 +47,9 @@ namespace Rod {
 
 	RuntimeApp::~RuntimeApp()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_Running)
 			ScriptEngine::OnRuntimeStop();
 		ScriptEngine::Shutdown();
@@ -50,6 +57,9 @@ namespace Rod {
 
 	auto RuntimeApp::LoadScene(const Project& project) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto path = project.GetStartupScenePath();
 		if (!std::filesystem::exists(path))
 		{
@@ -72,6 +82,9 @@ namespace Rod {
 
 	auto RuntimeApp::Update(const Frame& frame) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const bool escape = std::ranges::any_of(frame.Events, [](const Event& event) {
 			const auto* key = std::get_if<KeyChanged>(&event);
 			return key && key->Key == Key::Escape && key->Action == KeyAction::Press;
@@ -93,6 +106,9 @@ namespace Rod {
 
 	void RuntimeApp::Resize(glm::uvec2 size)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (size.x == 0 || size.y == 0)
 			return;
 

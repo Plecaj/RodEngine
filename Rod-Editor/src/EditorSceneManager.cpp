@@ -2,6 +2,7 @@
 
 #include "EditorSceneManager.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Project/Project.h"
 #include "Rod/Scene/SceneSerializer.h"
 #include "Rod/Scripting/ScriptEngine.h"
@@ -15,16 +16,25 @@ namespace Rod {
 	    uint32_t viewportHeight)
 	    : m_Project(project), m_Device(device), m_ViewportWidth(viewportWidth), m_ViewportHeight(viewportHeight)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_EditorScene.ResizeViewport(m_ViewportWidth, m_ViewportHeight);
 	}
 
 	EditorSceneManager::~EditorSceneManager()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Stop();
 	}
 
 	void EditorSceneManager::NewScene()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Stop();
 		m_EditorScene = {};
 		m_EditorScene.ResizeViewport(m_ViewportWidth, m_ViewportHeight);
@@ -33,6 +43,9 @@ namespace Rod {
 
 	void EditorSceneManager::OpenScene(const std::filesystem::path& path)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Scene loadedScene;
 		loadedScene.ResizeViewport(m_ViewportWidth, m_ViewportHeight);
 		const SceneSerializer serializer(loadedScene, m_Project.GetDirectory());
@@ -45,6 +58,9 @@ namespace Rod {
 
 	void EditorSceneManager::SaveScene(const std::filesystem::path& path)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const SceneSerializer serializer(m_EditorScene, m_Project.GetDirectory());
 		serializer.SerializeText(path.string());
 		m_ScenePath = path;
@@ -52,6 +68,9 @@ namespace Rod {
 
 	void EditorSceneManager::Play()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_RuntimeScene)
 			return;
 
@@ -61,6 +80,9 @@ namespace Rod {
 
 	void EditorSceneManager::Stop()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!m_RuntimeScene)
 			return;
 
@@ -70,6 +92,9 @@ namespace Rod {
 
 	void EditorSceneManager::ResizeViewport(uint32_t width, uint32_t height)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_ViewportWidth = width;
 		m_ViewportHeight = height;
 		m_EditorScene.ResizeViewport(width, height);

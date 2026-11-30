@@ -2,6 +2,7 @@
 
 #include "SceneHierarchyPanel.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/ImGui/ImGuiFlags.h"
 #include "Rod/Renderer/RenderDevice.h"
 #include "Rod/Scene/Components.h"
@@ -28,6 +29,9 @@ namespace Rod {
 
 		[[nodiscard]] auto DrawMoreOptionsButton(const char* id, const ImVec2& size) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			constexpr float rounding = 3.0f;
 			constexpr float spacing = 4.0f;
 			constexpr float radius = 1.6f;
@@ -51,6 +55,9 @@ namespace Rod {
 
 		[[nodiscard]] auto DrawRemoveComponentMenu(size_t typeHash, float x, float size) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			ImGui::SameLine(x);
 			const std::string popupID = "ComponentSettings" + std::to_string(typeHash);
 			const std::string buttonID = "##" + popupID;
@@ -66,6 +73,9 @@ namespace Rod {
 		void
 		HandleMeshDrop(MeshComponent& component, const std::filesystem::path& assetsPath, const RenderDevice& device)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (!ImGui::BeginDragDropTarget())
 				return;
 
@@ -95,12 +105,18 @@ namespace Rod {
 
 	void SceneHierarchyPanel::OnImGuiRender(Scene& scene) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		DrawSceneHierarchy(scene);
 		DrawPropertiesPanel(scene);
 	}
 
 	void SceneHierarchyPanel::DrawSceneHierarchy(Scene& scene) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::Begin("Scene Hierarchy");
 		for (const auto entityID : scene.View<IDComponent>())
 		{
@@ -115,6 +131,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawPropertiesPanel(Scene& scene) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::Begin("Properties");
 
 		if (m_Interaction.SelectedEntity)
@@ -125,6 +144,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawEntityNode(Scene& scene, Entity entity) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!entity)
 			return;
 
@@ -161,6 +183,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::HandleHierarchyBlankSpace(Scene& scene) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (ImGui::IsMouseDown(0) && ImGui::IsWindowHovered())
 			m_Interaction.SelectedEntity = {};
 
@@ -176,6 +201,9 @@ namespace Rod {
 
 	auto SceneHierarchyPanel::HandleEntityContextMenu() -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		bool entityDeleted = false;
 		if (ImGui::BeginPopupContextItem(
 		        nullptr,
@@ -195,6 +223,9 @@ namespace Rod {
 	    ImFont* font,
 	    const Vec3ControlSettings& settings)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr int styleColorCount = 3;
 		ImGui::PushStyleColor(ImGuiCol_Button, style.Normal);
 		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, style.Hovered);
@@ -211,6 +242,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawVec3Control(const std::string& label, glm::vec3& values)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		DrawVec3Control(label, values, Vec3ControlSettings{});
 	}
 
@@ -219,6 +253,9 @@ namespace Rod {
 	    glm::vec3& values,
 	    const Vec3ControlSettings& settings)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr int columnCount = 2;
 		constexpr float linePaddingFactor = 2.0f;
 		constexpr float buttonWidthOffset = 3.0f;
@@ -261,6 +298,9 @@ namespace Rod {
 	template <typename T, typename UIFunction>
 	void SceneHierarchyPanel::DrawComponent(const std::string& name, Entity entity, UIFunction uiFunction)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		auto* component = entity.TryGetComponent<T>();
 		if (!component)
 			return;
@@ -300,6 +340,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawComponents(Scene& scene, Entity entity) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		DrawTag(entity);
 		DrawAddComponentButton(entity);
 
@@ -313,6 +356,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawTag(Entity entity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!entity.HasComponent<TagComponent>())
 			return;
 
@@ -331,6 +377,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawAddComponentButton(Entity entity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::SameLine(0.0f, s_ItemSpacing);
 		if (ImGui::Button("Add Component", ImVec2(s_AddComponentWidth, 0.0f)))
 			ImGui::OpenPopup("AddComponent");
@@ -374,7 +423,13 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawTransformComponent(Entity entity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		DrawComponent<TransformComponent>("Transform", entity, [](auto& component) {
+			static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 			DrawVec3Control("Translation", component.Translation);
 
 			glm::vec3 rotation = glm::degrees(component.Rotation);
@@ -387,6 +442,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawProjectionSelector(SceneCamera& camera)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr auto names = std::to_array<const char*>({"Perspective", "Orthographic"});
 		const auto projectionIndex = static_cast<size_t>(camera.GetProjectionType());
 		const char* current = names.at(std::min(projectionIndex, names.size() - 1));
@@ -409,6 +467,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawPerspectiveControls(SceneCamera& camera)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		float fov = glm::degrees(camera.GetPerspectiveVerticalFOV());
 		if (ImGui::DragFloat("Vertical FOV", &fov))
 			camera.SetPerspectiveVerticalFOV(glm::radians(fov));
@@ -422,6 +483,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawOrthographicControls(CameraComponent& component)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		auto& camera = component.Camera;
 		float size = camera.GetOrthographicSize();
 		if (ImGui::DragFloat("Size", &size))
@@ -437,7 +501,13 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawCameraComponent(Scene& scene, Entity entity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		DrawComponent<CameraComponent>("Camera", entity, [&scene, entity](auto& component) {
+			static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 			bool primary = component.Primary;
 			if (ImGui::Checkbox("Primary", &primary))
 				scene.SetCameraPrimary(entity, primary);
@@ -451,7 +521,13 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawSpriteRendererComponent(Entity entity) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		DrawComponent<SpriteRendererComponent>("Sprite Renderer", entity, [this](auto& component) {
+			static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 			ImGui::ColorEdit4("Color", glm::value_ptr(component.Color));
 
 			if (ImGui::Button("Texture", ImVec2(s_AssetButtonWidth, 0.0f)))
@@ -476,7 +552,13 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawMeshComponent(Entity entity) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		DrawComponent<MeshComponent>("Mesh", entity, [this](auto& component) {
+			static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 			const std::string meshPath = component.Mesh ? component.Mesh->GetPath() : "None";
 			ImGui::Text("Asset: %s", meshPath.c_str());
 
@@ -510,7 +592,13 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawDirectionalLightComponent(Entity entity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		DrawComponent<DirectionalLightComponent>("Directional Light", entity, [](auto& component) {
+			static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 			DrawVec3Control(
 			    "Direction",
 			    component.Direction,
@@ -524,6 +612,9 @@ namespace Rod {
 	template <typename Vector>
 	auto SceneHierarchyPanel::VecToFieldValue(const Vector& value) -> std::string
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		std::string result = std::to_string(value[0]);
 		for (typename Vector::length_type index = 1; index < value.length(); ++index)
 			result += "," + std::to_string(value[index]);
@@ -533,6 +624,9 @@ namespace Rod {
 	template <typename Vector>
 	auto SceneHierarchyPanel::FieldValueToVector(const std::string& value) -> Vector
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Vector result(0.0f);
 		std::istringstream stream(value);
 		for (typename Vector::length_type index = 0; index < result.length(); ++index)
@@ -548,6 +642,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::SyncScriptFields(ScriptComponent& component)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto scriptClass = ScriptEngine::GetScriptClass(component.ClassName);
 		if (!scriptClass)
 			return;
@@ -566,12 +663,18 @@ namespace Rod {
 
 	void SceneHierarchyPanel::PushRuntimeScriptField(Entity entity, const std::string& fieldName)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (ScriptEngine::IsRuntimeRunning())
 			ScriptEngine::SetRuntimeFieldValue(entity, fieldName);
 	}
 
 	void SceneHierarchyPanel::DrawScriptClassSelector(ScriptComponent& component)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto& classes = ScriptEngine::GetScriptClasses();
 		const char* currentClass = component.ClassName.empty() ? "None" : component.ClassName.c_str();
 		if (ImGui::BeginCombo("Class", currentClass))
@@ -595,6 +698,9 @@ namespace Rod {
 
 	auto SceneHierarchyPanel::DrawFloatingScriptField(const std::string& name, ScriptFieldInstance& field) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		float value = 0.0f;
 		if (!field.Value.empty())
 		{
@@ -609,6 +715,9 @@ namespace Rod {
 
 	auto SceneHierarchyPanel::DrawBooleanScriptField(const std::string& name, ScriptFieldInstance& field) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		bool value = field.Value == "true" || field.Value == "1";
 		if (!ImGui::Checkbox(name.c_str(), &value))
 			return false;
@@ -618,6 +727,9 @@ namespace Rod {
 
 	auto SceneHierarchyPanel::DrawIntegerScriptField(const std::string& name, ScriptFieldInstance& field) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		int value = field.Value.empty() ? 0 : std::stoi(field.Value);
 		if (!ImGui::DragInt(name.c_str(), &value))
 			return false;
@@ -627,6 +739,9 @@ namespace Rod {
 
 	auto SceneHierarchyPanel::DrawStringScriptField(const std::string& name, ScriptFieldInstance& field) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		std::array<char, s_TextBufferSize> buffer{};
 		field.Value.copy(buffer.data(), buffer.size() - 1);
 		if (!ImGui::InputText(name.c_str(), buffer.data(), buffer.size()))
@@ -638,6 +753,9 @@ namespace Rod {
 	template <typename Vector>
 	auto SceneHierarchyPanel::DrawVectorScriptField(const std::string& name, ScriptFieldInstance& field) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		auto value = FieldValueToVector<Vector>(field.Value);
 		if (!ImGui::DragScalarN(
 		        name.c_str(),
@@ -652,6 +770,9 @@ namespace Rod {
 
 	auto SceneHierarchyPanel::DrawScriptField(const std::string& name, ScriptFieldInstance& field) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto type = field.Field.Type;
 		switch (type)
 		{
@@ -688,6 +809,9 @@ namespace Rod {
 
 	void SceneHierarchyPanel::DrawScriptComponent(Entity entity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		DrawComponent<ScriptComponent>("Script", entity, [entity](auto& component) {
 			DrawScriptClassSelector(component);
 			for (auto& [name, field] : component.Fields)

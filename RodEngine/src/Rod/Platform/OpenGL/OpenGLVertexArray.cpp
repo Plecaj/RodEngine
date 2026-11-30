@@ -2,6 +2,7 @@
 
 #include "OpenGLVertexArray.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Renderer/Buffer.h"
 
 #include <glad/glad.h>
@@ -11,6 +12,9 @@ namespace Rod {
 	namespace {
 		auto ShaderDataTypeToOpenGLBaseType(ShaderDataType type) -> uint32_t
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			switch (type)
 			{
 				case Rod::ShaderDataType::Float:
@@ -38,26 +42,41 @@ namespace Rod {
 
 	OpenGLVertexArray::OpenGLVertexArray()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glCreateVertexArrays(1, &m_RendererID);
 	}
 
 	OpenGLVertexArray::~OpenGLVertexArray()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glDeleteVertexArrays(1, &m_RendererID);
 	}
 
 	void OpenGLVertexArray::Bind() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glBindVertexArray(m_RendererID);
 	}
 
 	void OpenGLVertexArray::Unbind() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glBindVertexArray(0);
 	}
 
 	void OpenGLVertexArray::AddVertexBuffer(Scope<VertexBuffer> vertexBuffer)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto& layout = vertexBuffer->GetLayout();
 		RD_CORE_ASSERT(!layout.GetElements().empty(), "Vertex Buffer has no layout!")
 
@@ -112,6 +131,9 @@ namespace Rod {
 
 	void OpenGLVertexArray::SetIndexBuffer(Scope<IndexBuffer> indexBuffer)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glBindVertexArray(m_RendererID);
 		indexBuffer->Bind();
 

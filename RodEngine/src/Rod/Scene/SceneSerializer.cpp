@@ -4,6 +4,7 @@
 
 #include "Components.h"
 #include "Entity.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Utils/FileUtils.h"
 #include "Scene.h"
 #include "Serialization/ComponentSerializers.h"
@@ -23,6 +24,9 @@ namespace Rod {
 
 		auto ReadSceneEntities(const std::filesystem::path& filepath) -> YAML::Node
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (filepath.empty())
 				throw std::runtime_error("Path empty");
 			std::ifstream file(filepath);
@@ -45,6 +49,9 @@ namespace Rod {
 		template <typename Visit>
 		void VisitComponentSerializers(const AssetPaths& paths, Visit visit)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			visit(SceneSerialization::TransformSerializer{});
 			visit(SceneSerialization::CameraSerializer{});
 			visit(SceneSerialization::SpriteRendererSerializer{paths});
@@ -55,6 +62,9 @@ namespace Rod {
 
 		void WriteEntity(YAML::Emitter& out, const Entity entity, const AssetPaths& paths)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			out << YAML::BeginMap;
 			out << YAML::Key << "Entity" << YAML::Value << static_cast<uint64_t>(entity.GetUUID());
 
@@ -80,6 +90,9 @@ namespace Rod {
 		    const RenderDevice& device,
 		    std::vector<Entity>& createdEntities) -> Entity
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			using SceneSerialization::TagSerializer;
 			TagComponent tag;
 			if (const auto tagNode = node[TagSerializer::s_Key])
@@ -90,6 +103,9 @@ namespace Rod {
 			createdEntities.push_back(entity);
 
 			VisitComponentSerializers(paths, [&](const auto& serializer) {
+				static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+				[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 				using Serializer = std::remove_cvref_t<decltype(serializer)>;
 				using Component = Serializer::Component;
 				const auto componentNode = node[Serializer::s_Key];
@@ -121,6 +137,9 @@ namespace Rod {
 		template <typename Serializer>
 		void AppendAssetReference(const YAML::Node& entity, std::vector<std::filesystem::path>& paths)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (const auto component = entity[Serializer::s_Key])
 			{
 				if (const auto path = Serializer::ReadAssetPath(component))
@@ -130,6 +149,9 @@ namespace Rod {
 
 		auto RollbackLoad(Scene& scene, const std::vector<Entity>& createdEntities) -> std::string
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			std::string rollbackErrors;
 			for (const auto& createdEntity : std::views::reverse(createdEntities))
 			{
@@ -158,6 +180,9 @@ namespace Rod {
 
 	void SceneSerializer::SerializeText(const std::string& filepath) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const SceneSerialization::AssetPaths paths(m_ProjectDirectory);
 		YAML::Emitter out;
 		out << YAML::BeginMap;
@@ -177,6 +202,9 @@ namespace Rod {
 
 	void SceneSerializer::DeserializeText(const std::string& filepath, const RenderDevice& device) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const SceneSerialization::AssetPaths paths(m_ProjectDirectory);
 		std::vector<Entity> createdEntities;
 		try
@@ -213,6 +241,9 @@ namespace Rod {
 	auto SceneSerializer::ReadAssetReferences(const std::filesystem::path& filepath)
 	    -> std::vector<std::filesystem::path>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		try
 		{
 			std::vector<std::filesystem::path> paths;

@@ -1,5 +1,7 @@
 #include "rdpch.h"
 
+#include "Rod/Core/Profiler.h"
+
 // NOLINTBEGIN(misc-include-cleaner)
 #include "spdlog/sinks/stdout_color_sinks.h"
 #include "spdlog/spdlog.h"
@@ -11,6 +13,9 @@ namespace Rod {
 
 	void Log::Init()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		spdlog::set_pattern("%^[%T] %n: %v%$");
 		s_CoreLogger = spdlog::stdout_color_mt("ROD");
 		s_CoreLogger->set_level(spdlog::level::trace);

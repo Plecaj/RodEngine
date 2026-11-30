@@ -45,3 +45,7 @@ include(vendor/imguizmo)
 include(vendor/stb)
 include(vendor/tinygltf)
 include(vendor/shaderc)
+
+if(ROD_ENABLE_TRACY)
+    include(vendor/Tracy)
+endif()

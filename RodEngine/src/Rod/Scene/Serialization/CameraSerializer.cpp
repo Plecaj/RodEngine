@@ -1,6 +1,7 @@
 #include "rdpch.h"
 
 #include "ComponentSerializers.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Scene/Components.h"
 
 #include <yaml-cpp/yaml.h> // IWYU pragma: keep
@@ -9,6 +10,9 @@ namespace Rod::SceneSerialization {
 
 	void CameraSerializer::Write(YAML::Emitter& out, const CameraComponent& cameraComponent)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto& camera = cameraComponent.Camera;
 
 		out << YAML::BeginMap;
@@ -30,6 +34,9 @@ namespace Rod::SceneSerialization {
 
 	void CameraSerializer::Read(const YAML::Node& node, CameraComponent& camera)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		auto cameraProps = node["Camera"];
 
 		camera.Camera.SetProjectionType(

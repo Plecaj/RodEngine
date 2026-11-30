@@ -2,6 +2,7 @@
 
 #include "SceneRenderer.h"
 
+#include "Rod/Platform/OpenGL/OpenGLProfiler.h"
 #include "Rod/Scene/Components.h"
 #include "Rod/Scene/Entity.h"
 #include "Rod/Scene/Scene.h"
@@ -12,6 +13,9 @@ namespace Rod {
 	namespace {
 		auto CollectLights(const Scene& scene) -> std::vector<Renderer3D::DirectionalLight>
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			std::vector<Renderer3D::DirectionalLight> lights;
 			scene.View<DirectionalLightComponent>().each([&](const DirectionalLightComponent& light) {
 				lights.push_back({.Direction = light.Direction, .Color = light.Color, .Intensity = light.Intensity});
@@ -21,6 +25,9 @@ namespace Rod {
 
 		void SubmitMeshes(const Scene& scene, Renderer3D& renderer)
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			scene.View<TransformComponent, MeshComponent>().each(
 			    [&](auto entity, const TransformComponent& transform, const MeshComponent& mesh) {
 				    renderer.Submit(mesh.Mesh, transform.GetTransform(), mesh.Material, static_cast<int>(entity));
@@ -29,6 +36,9 @@ namespace Rod {
 
 		void SubmitSprites(const Scene& scene, Renderer2D& renderer)
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			scene.View<TransformComponent, SpriteRendererComponent>().each(
 			    [&](auto entity, const TransformComponent& transform, const SpriteRendererComponent& sprite) {
 				    renderer.SubmitQuad(
@@ -47,6 +57,10 @@ namespace Rod {
 
 	void SceneRenderer::Render(const Scene& scene, const glm::mat4& viewProjection)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> cpuZone;
+		[[maybe_unused]] const Profiling::GpuZone<location> gpuZone;
+
 		const auto lights = CollectLights(scene);
 		m_Meshes.Begin(viewProjection, lights);
 		SubmitMeshes(scene, m_Meshes);
@@ -59,6 +73,9 @@ namespace Rod {
 
 	void SceneRenderer::RenderRuntime(Scene& scene)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		const auto primary = scene.FindPrimaryCamera();
 		if (!primary)
 			return;

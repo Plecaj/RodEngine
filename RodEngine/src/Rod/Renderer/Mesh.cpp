@@ -3,6 +3,7 @@
 #include "Mesh.h"
 
 #include "RenderDevice.h"
+#include "Rod/Core/Profiler.h"
 
 #include <cstring>
 #include <limits>
@@ -29,6 +30,9 @@ namespace Rod {
 		template <typename T>
 		[[nodiscard]] auto MeshEntry(const std::vector<T>& entries, int index, const char* error) -> const T&
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			if (index < 0 || !std::cmp_less(index, entries.size()))
 				throw std::runtime_error(error);
 
@@ -47,6 +51,9 @@ namespace Rod {
 		AccessorData(const tinygltf::Model& model, const tinygltf::Accessor& accessor, size_t elementSize)
 		    -> AccessorView
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			if (accessor.sparse.isSparse)
 				throw std::runtime_error("Unsupported mesh accessor");
 			const auto& view = MeshEntry(model.bufferViews, accessor.bufferView, "Unsupported mesh accessor");
@@ -68,6 +75,9 @@ namespace Rod {
 		[[nodiscard]] auto ReadVertices(const tinygltf::Model& model, const tinygltf::Primitive& primitive)
 		    -> std::vector<float>
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			const auto position = primitive.attributes.find("POSITION");
 			if (position == primitive.attributes.end())
 				throw std::runtime_error("Mesh POSITION missing");
@@ -112,6 +122,9 @@ namespace Rod {
 		[[nodiscard]] auto ReadIndices(const tinygltf::Model& model, const tinygltf::Primitive& primitive)
 		    -> std::vector<uint32_t>
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			const auto& accessor = MeshEntry(model.accessors, primitive.indices, "Mesh indices missing");
 			if (accessor.type != TINYGLTF_TYPE_SCALAR ||
 			    (accessor.componentType != TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT &&
@@ -143,6 +156,9 @@ namespace Rod {
 		template <typename Vector>
 		[[nodiscard]] auto ToFloatVector(std::span<const double> values) -> Vector
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			Vector result(0.0f);
 			for (const auto [component, value] :
 			     std::views::enumerate(values.first(static_cast<size_t>(result.length()))))
@@ -154,6 +170,9 @@ namespace Rod {
 	Mesh::Mesh(const RenderDevice& device, const std::string& path)
 	try : m_SourcePath(path)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		tinygltf::TinyGLTF loader;
 		tinygltf::Model model;
 		std::string err, warn;
@@ -193,6 +212,9 @@ namespace Rod {
 
 	void Mesh::Upload(const RenderDevice& device, std::span<const float> vertices, std::span<const uint32_t> indices)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		m_VAO = device.CreateVertexArray();
 		auto vertexBuffer = device.CreateVertexBuffer(std::as_bytes(vertices));
 		const BufferLayout layout = {{ShaderDataType::Float3, "a_Position"}, {ShaderDataType::Float3, "a_Normal"}};
@@ -205,6 +227,9 @@ namespace Rod {
 
 	void Mesh::ProcessMaterial(const tinygltf::Model& model, const tinygltf::Primitive& primitive)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		if (primitive.material == -1)
 			return;
 

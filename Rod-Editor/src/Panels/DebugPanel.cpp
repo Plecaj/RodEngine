@@ -2,6 +2,8 @@
 
 #include "DebugPanel.h"
 
+#include "Rod/Core/Profiler.h"
+
 #include "imgui.h"
 
 #include "ImGuizmo.h"
@@ -10,6 +12,9 @@ namespace Rod {
 
 	void DebugPanel::OnImGuiRender(int gizmoType, Entity hoveredEntity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::Begin("Other");
 
 		ImGui::TextDisabled("Selection");

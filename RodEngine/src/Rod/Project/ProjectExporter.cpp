@@ -4,6 +4,7 @@
 
 #include "Project.h"
 #include "ProjectSerializer.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/UUID.h"
 #include "Rod/Scene/SceneSerializer.h"
 #include "Rod/Scripting/ScriptBuilder.h"
@@ -17,6 +18,9 @@ namespace Rod {
 	namespace {
 		auto IsWithin(const std::filesystem::path& path, const std::filesystem::path& directory) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const auto relative = path.lexically_relative(directory);
 			return !relative.empty() && *relative.begin() != "..";
 		}
@@ -25,6 +29,9 @@ namespace Rod {
 		auto ProjectRelative(const std::filesystem::path& path, const std::filesystem::path& root)
 		    -> std::filesystem::path
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const auto resolved = std::filesystem::weakly_canonical(path);
 			if (!IsWithin(resolved, root) || resolved == root)
 				throw std::runtime_error("Export paths must stay inside the project: " + path.string());
@@ -33,6 +40,9 @@ namespace Rod {
 
 		void RequireFile(const std::filesystem::path& path)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (!std::filesystem::is_regular_file(path))
 				throw std::runtime_error("Export file is missing: " + path.string());
 		}
@@ -42,6 +52,9 @@ namespace Rod {
 		    const std::filesystem::path& destination,
 		    std::span<const std::filesystem::path> excludedDirectories = {})
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			std::filesystem::create_directories(destination);
 			for (auto iterator = std::filesystem::recursive_directory_iterator(source);
 			     iterator != std::filesystem::recursive_directory_iterator();
@@ -72,6 +85,9 @@ namespace Rod {
 
 		void CopyRuntime(const std::filesystem::path& executable, const std::filesystem::path& destination)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			std::filesystem::copy_file(executable, destination / ("RodGame" + executable.extension().string()));
 			for (const auto& entry : std::filesystem::directory_iterator(executable.parent_path()))
 			{
@@ -84,6 +100,9 @@ namespace Rod {
 
 		void ValidateSceneAssets(const std::filesystem::path& scenePath, const Project& package)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const auto root = package.GetDirectory();
 			for (const auto& path : SceneSerializer::ReadAssetReferences(scenePath))
 				RequireFile(root / ProjectRelative(root / path, root));
@@ -91,6 +110,9 @@ namespace Rod {
 
 		void ValidatePackage(const Project& package)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const auto root = package.GetDirectory();
 			const auto core = root / "RodAssets/Scripts/Core";
 			const auto shaders = package.GetShadersPath();
@@ -115,6 +137,9 @@ namespace Rod {
 
 		void PublishPackage(const std::filesystem::path& staging, const std::filesystem::path& destination)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			auto backup = staging;
 			backup += ".previous";
 			const bool replace = std::filesystem::exists(destination);
@@ -141,6 +166,9 @@ namespace Rod {
 	    const std::filesystem::path& outputDirectory,
 	    std::optional<Scene&> startupScene)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (outputDirectory.empty())
 			throw std::invalid_argument("Export directory is required");
 		const auto root = std::filesystem::canonical(project.GetDirectory());

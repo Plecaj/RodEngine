@@ -1,5 +1,6 @@
 #include "rdpch.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/Window.h"
 #include "Rod/Utils/PlatformUtils.h"
 
@@ -23,6 +24,9 @@ namespace Rod {
 
 	auto Platform::GetExecutablePath() -> std::filesystem::path
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr auto growthFactor = 2U;
 		std::wstring path(MAX_PATH, L'\0');
 		for (;;)
@@ -42,12 +46,18 @@ namespace Rod {
 	namespace {
 		auto GetOwnerWindow(const Window* owner) -> HWND
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			return owner ? glfwGetWin32Window(static_cast<GLFWwindow*>(owner->GetNativeWindow())) : nullptr;
 		}
 
 		auto CreateOpenFileName(HWND owner, std::span<char, MAX_PATH> fileBuffer, const char* filter, DWORD flags)
 		    -> OPENFILENAMEA
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			OPENFILENAMEA ofn = {};
 			ofn.lStructSize = sizeof(OPENFILENAMEA);
 			ofn.hwndOwner = owner;
@@ -63,6 +73,9 @@ namespace Rod {
 
 	auto FileDialogs::OpenFile(const char* filter, const std::string& initialDirectory) const -> std::string
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		std::array<char, MAX_PATH> fileBuffer{};
 		auto ofn =
 		    CreateOpenFileName(GetOwnerWindow(m_Owner), fileBuffer, filter, OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST);
@@ -76,6 +89,9 @@ namespace Rod {
 
 	auto FileDialogs::SelectFolder(const std::string& initialDirectory) const -> std::string
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		struct ComApartment
 		{
 			ComApartment() noexcept = default;
@@ -87,6 +103,9 @@ namespace Rod {
 			const HRESULT Result = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
 			~ComApartment()
 			{
+				static constexpr auto nestedProfileLocation = ::Rod::Profiling::Location();
+				[[maybe_unused]] const ::Rod::Profiling::CpuZone<nestedProfileLocation> nestedProfileZone;
+
 				if (SUCCEEDED(Result))
 					CoUninitialize();
 			}
@@ -129,6 +148,9 @@ namespace Rod {
 
 	auto FileDialogs::SaveFile(const char* filter) const -> std::string
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		std::array<char, MAX_PATH> fileBuffer{};
 		auto ofn = CreateOpenFileName(GetOwnerWindow(m_Owner), fileBuffer, filter, OFN_PATHMUSTEXIST);
 

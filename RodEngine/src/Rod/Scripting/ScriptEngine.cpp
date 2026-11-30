@@ -2,6 +2,7 @@
 
 #include "ScriptEngine.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/UUID.h"
 #include "Rod/Project/Project.h"
 #include "Rod/Scene/Components.h"
@@ -22,6 +23,9 @@ namespace Rod {
 
 		[[nodiscard]] auto CopyManagedString(void* value) -> std::string
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (!value)
 				return {};
 
@@ -57,6 +61,9 @@ namespace Rod {
 			template <typename Function>
 			static auto Require(const ScriptRuntime& runtime, const char* name) -> Function
 			{
+				static constexpr auto profileLocation = ::Rod::Profiling::Location();
+				[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 				const auto function = FunctionPointerCast<Function>(runtime.GetFunction(s_TypeName, name));
 				if (!function)
 					throw std::runtime_error("Script host function missing '" + std::string(name) + "'");
@@ -90,6 +97,9 @@ namespace Rod {
 			explicit HostLifetime(HostFunctions::ShutdownFn shutdown) noexcept : m_Shutdown(shutdown) {}
 			~HostLifetime()
 			{
+				static constexpr auto profileLocation = ::Rod::Profiling::Location();
+				[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 				if (m_Shutdown)
 					m_Shutdown();
 			}
@@ -98,6 +108,9 @@ namespace Rod {
 			HostLifetime(HostLifetime&& other) noexcept : m_Shutdown(std::exchange(other.m_Shutdown, nullptr)) {}
 			auto operator=(HostLifetime&& other) noexcept -> HostLifetime&
 			{
+				static constexpr auto profileLocation = ::Rod::Profiling::Location();
+				[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 				if (this != &other)
 				{
 					if (m_Shutdown)
@@ -115,6 +128,9 @@ namespace Rod {
 		    : Paths(std::move(paths)), Runtime(Paths.RuntimeConfigPath, Paths.CoreAssemblyPath), Functions(Runtime),
 		      Host(Functions.Shutdown)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			auto calls = ScriptGlue::GetNativeCalls();
 			if (Functions.Initialize(calls.data(), static_cast<int32_t>(calls.size())) != 0)
 				throw std::runtime_error("Script host initialization failed");
@@ -140,6 +156,9 @@ namespace Rod {
 
 	auto ScriptEngine::CreateAssemblyCachePath(const std::filesystem::path& assemblyPath) -> std::filesystem::path
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		std::filesystem::create_directories(s_Data->Paths.ScriptCacheDirectory);
 
 		std::filesystem::path cachedAssembly =
@@ -169,6 +188,9 @@ namespace Rod {
 
 	auto ScriptEngine::ResolveScriptPaths(const Project& project) -> ScriptEngine::ScriptPaths
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto assetsPath = project.GetAssetsPath();
 
 		const auto coreAssembly = std::filesystem::absolute("RodAssets/Scripts/Core/Rod.ScriptCore.dll");
@@ -187,6 +209,9 @@ namespace Rod {
 
 	void ScriptEngine::Init(const Project& project, const InputState& input, const RenderDevice& device, Mode mode)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Configuration)
 		{
 			s_Configuration.emplace(
@@ -204,6 +229,9 @@ namespace Rod {
 
 	auto ScriptEngine::EnsureInitialized() -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (s_Data)
 			return true;
 		if (!s_Configuration)
@@ -229,6 +257,9 @@ namespace Rod {
 
 	void ScriptEngine::Shutdown()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		OnRuntimeStop();
 		s_Data.reset();
 		ScriptGlue::SetInputContext(std::nullopt);
@@ -237,6 +268,9 @@ namespace Rod {
 
 	void ScriptEngine::SetScriptProject(const std::filesystem::path& projectPath)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!EnsureInitialized())
 			return;
 
@@ -247,6 +281,9 @@ namespace Rod {
 
 	auto ScriptEngine::BuildScripts() -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data)
 			return false;
 
@@ -264,6 +301,9 @@ namespace Rod {
 
 	auto ScriptEngine::ReloadAssembly() -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data || !s_Configuration)
 			return false;
 		const auto startupMode = s_Configuration->StartupMode;
@@ -297,6 +337,9 @@ namespace Rod {
 
 	void ScriptEngine::OnUpdate()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data)
 			return;
 
@@ -320,6 +363,9 @@ namespace Rod {
 
 	void ScriptEngine::OnRuntimeStart(Scene& scene)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!EnsureInitialized())
 			return;
 
@@ -334,6 +380,9 @@ namespace Rod {
 
 	void ScriptEngine::OnRuntimeStop()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data || !s_Data->RuntimeRunning)
 			return;
 
@@ -351,6 +400,9 @@ namespace Rod {
 
 	void ScriptEngine::OnRuntimeUpdate(Timestep timestep)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data || !s_Data->RuntimeRunning || !s_Data->SceneContext)
 			return;
 
@@ -361,6 +413,9 @@ namespace Rod {
 
 	void ScriptEngine::OnCreateEntity(Entity entity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data || !s_Data->AppAssembly || !entity.HasComponent<ScriptComponent>())
 			return;
 
@@ -378,6 +433,9 @@ namespace Rod {
 
 	void ScriptEngine::OnDestroyEntity(Entity entity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data)
 			return;
 		s_Data->Functions.DestroyScript(static_cast<uint64_t>(entity.GetUUID()));
@@ -385,6 +443,9 @@ namespace Rod {
 
 	void ScriptEngine::OnUpdateEntity(Entity entity, Timestep timestep)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data)
 			return;
 		s_Data->Functions.UpdateScript(static_cast<uint64_t>(entity.GetUUID()), timestep.GetSeconds());
@@ -392,6 +453,9 @@ namespace Rod {
 
 	void ScriptEngine::SetRuntimeFieldValue(Entity entity, const std::string& fieldName)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data || !s_Data->RuntimeRunning || !entity || !entity.HasComponent<ScriptComponent>())
 			return;
 
@@ -420,23 +484,35 @@ namespace Rod {
 
 	auto ScriptEngine::GetScriptClasses() -> const std::unordered_map<std::string, ScriptClass>&
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		static const std::unordered_map<std::string, ScriptClass> emptyClasses;
 		return s_Data && s_Data->AppAssembly ? s_Data->AppAssembly->GetClasses() : emptyClasses;
 	}
 
 	auto ScriptEngine::GetScriptClass(const std::string& className) -> std::optional<ScriptClass&>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return s_Data && s_Data->AppAssembly ? s_Data->AppAssembly->GetClass(className) : std::nullopt;
 	}
 
 	void ScriptEngine::RefreshSourceWriteTime()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (s_Data)
 			s_Data->LastSourceWriteTime = GetLatestSourceWriteTime();
 	}
 
 	auto ScriptEngine::GetLatestSourceWriteTime() -> std::filesystem::file_time_type
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data || !std::filesystem::exists(s_Data->Paths.ScriptSourceDirectory))
 			return std::filesystem::file_time_type::min();
 
@@ -455,6 +531,9 @@ namespace Rod {
 
 	void ScriptEngine::ApplyScriptFields(Entity entity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_Data || !entity.HasComponent<ScriptComponent>())
 			return;
 

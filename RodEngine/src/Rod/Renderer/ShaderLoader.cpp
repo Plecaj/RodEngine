@@ -2,6 +2,7 @@
 
 #include "ShaderLoader.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Platform/OpenGL/OpenGLShader.h"
 #include "ShaderStage.h"
 
@@ -27,6 +28,9 @@ namespace Rod {
 
 		auto ParseStage(std::string_view name) -> ShaderStage
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			if (name == "vertex")
 				return ShaderStage::Vertex;
 			if (name == "fragment" || name == "pixel")
@@ -44,11 +48,17 @@ namespace Rod {
 
 		auto SplitStages(std::string_view source) -> std::vector<StageSource>
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			constexpr std::string_view whitespace = " \t\r\n";
 			std::vector<StageSource> stages;
 			std::optional<ShaderStage> stage;
 			size_t stageStart = 0;
 			const auto finishStage = [&](size_t end) {
+				static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+				[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 				if (!stage)
 					return;
 				const auto text = source.substr(stageStart, end - stageStart);
@@ -90,6 +100,9 @@ namespace Rod {
 
 		auto ToShadercStage(ShaderStage stage) -> shaderc_shader_kind
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			switch (stage)
 			{
 				case ShaderStage::Vertex:
@@ -110,6 +123,9 @@ namespace Rod {
 
 		auto CreateOptions(const ShaderCompileOptions& settings) -> shaderc::CompileOptions
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			shaderc::CompileOptions options;
 			options.SetTargetEnvironment(g_Target, g_TargetVersion);
 			switch (settings.Optimization)
@@ -138,6 +154,9 @@ namespace Rod {
 
 			[[nodiscard]] auto Compile(const StageSource& stage, const std::string& name) const -> std::vector<uint32_t>
 			{
+				static constexpr auto location = Profiling::Location();
+				[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 				const auto result = m_Compiler.CompileGlslToSpv(
 				    stage.Text.data(),
 				    stage.Text.size(),
@@ -158,6 +177,9 @@ namespace Rod {
 
 		auto ReadSource(const std::filesystem::path& path) -> std::string
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			std::ifstream input(path, std::ios::binary);
 			if (!input)
 				throw std::runtime_error("Could not open source");
@@ -169,6 +191,9 @@ namespace Rod {
 
 		auto CacheKey(std::string_view name, const StageSource& stage, const ShaderCompileOptions& options) -> uint64_t
 		{
+			static constexpr auto location = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 			// FNV-1a over length-prefixed fields, independent of std::hash and host endianness.
 			constexpr uint64_t prime = 1099511628211ULL;
 			constexpr uint64_t offsetBasis = 14695981039346656037ULL;
@@ -213,6 +238,9 @@ namespace Rod {
 	auto ShaderLoader::Load(const std::filesystem::path& path, const ShaderCompileOptions& options) const
 	    -> Scope<Shader>
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		const auto fullPath = m_SourceDirectory / path;
 		try
 		{

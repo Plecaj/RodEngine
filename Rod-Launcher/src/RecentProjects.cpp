@@ -2,6 +2,7 @@
 
 #include "RecentProjects.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Utils/FileUtils.h"
 
 #include <yaml-cpp/yaml.h> // IWYU pragma: keep
@@ -18,6 +19,9 @@ namespace Rod {
 	namespace {
 		auto SameProject(const std::filesystem::path& left, const std::filesystem::path& right) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (left == right)
 				return true;
 			std::error_code error;
@@ -27,6 +31,9 @@ namespace Rod {
 
 	void RecentProjects::Load(const std::filesystem::path& path)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!std::filesystem::exists(path))
 		{
 			m_Entries.clear();
@@ -70,6 +77,9 @@ namespace Rod {
 
 	void RecentProjects::Save(const std::filesystem::path& path) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		YAML::Emitter out;
 		out << YAML::BeginMap << YAML::Key << "RecentProjects" << YAML::Value << YAML::BeginSeq;
 		for (const auto& project : m_Entries)
@@ -88,6 +98,9 @@ namespace Rod {
 
 	void RecentProjects::Record(const Project& project)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		RecentProject entry{
 		    .Name = project.GetProperties().Name,
 		    .Path = std::filesystem::canonical(project.GetManifestPath()),

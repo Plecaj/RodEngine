@@ -4,6 +4,7 @@
 
 #include "Components.h"
 #include "Entity.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/UUID.h"
 
 #include <algorithm>
@@ -20,6 +21,9 @@ namespace Rod {
 		    entt::entity rightEntity,
 		    Equal equal) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const bool leftHas = left.all_of<Component>(leftEntity);
 			const bool rightHas = right.all_of<Component>(rightEntity);
 			return leftHas == rightHas &&
@@ -29,14 +33,23 @@ namespace Rod {
 		template <typename Asset>
 		auto SameAsset(const Ref<Asset>& left, const Ref<Asset>& right) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			return (!left && !right) || (left && right && left->GetPath() == right->GetPath());
 		}
 
 		auto SameScriptFields(const ScriptFieldMap& left, const ScriptFieldMap& right) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (left.size() != right.size())
 				return false;
 			return std::ranges::all_of(left, [&right](const auto& entry) {
+				static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+				[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 				const auto& [name, field] = entry;
 				const auto otherField = right.find(name);
 				return otherField != right.end() && field.Field.Name == otherField->second.Field.Name &&
@@ -47,6 +60,9 @@ namespace Rod {
 
 		auto SameCamera(const SceneCamera& left, const SceneCamera& right) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (left.GetProjectionType() != right.GetProjectionType() ||
 			    left.GetPerspectiveVerticalFOV() != right.GetPerspectiveVerticalFOV() ||
 			    left.GetPerspectiveNearClip() != right.GetPerspectiveNearClip() ||
@@ -69,6 +85,9 @@ namespace Rod {
 		    const entt::registry& right,
 		    entt::entity rightEntity) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			return SameComponent<TagComponent>(
 			           left,
 			           leftEntity,
@@ -139,6 +158,9 @@ namespace Rod {
 		    entt::registry& destination,
 		    entt::entity destinationEntity)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const auto copy = [&]<typename Component> {
 				if (const auto* component = source.try_get<Component>(from))
 					destination.emplace_or_replace<Component>(destinationEntity, *component);
@@ -149,6 +171,9 @@ namespace Rod {
 
 	Scene::Scene(const Scene& other) : m_ViewportWidth(other.m_ViewportWidth), m_ViewportHeight(other.m_ViewportHeight)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		for (const auto [handle, id, tag] : other.View<IDComponent, TagComponent>().each())
 		{
 			const auto entity = InsertEntity(id.ID, tag.Tag);
@@ -164,6 +189,9 @@ namespace Rod {
 
 	auto Scene::operator=(const Scene& other) -> Scene&
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (this != &other)
 		{
 			Scene copy(other);
@@ -174,6 +202,9 @@ namespace Rod {
 
 	auto Scene::operator=(Scene&& other) noexcept -> Scene&
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (this != &other)
 		{
 			m_Registry = std::move(other.m_Registry);
@@ -185,11 +216,17 @@ namespace Rod {
 
 	auto Scene::CreateEntity(const std::string& name) -> Entity
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return CreateEntityWithUUID(UUID(), name);
 	}
 
 	auto Scene::CreateEntityWithUUID(UUID uuid, const std::string& name) -> Entity
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (FindEntityByUUID(uuid))
 			throw std::invalid_argument("Duplicate entity UUID: " + std::to_string(static_cast<uint64_t>(uuid)));
 
@@ -198,6 +235,9 @@ namespace Rod {
 
 	auto Scene::InsertEntity(UUID uuid, std::string_view name) -> Entity
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto handle = m_Registry.create();
 		try
 		{
@@ -215,6 +255,9 @@ namespace Rod {
 
 	void Scene::DestroyEntity(Entity entity)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (entity.m_Scene == this && entity)
 			m_Registry.destroy(entity.m_EntityHandle);
 	}
@@ -226,6 +269,9 @@ namespace Rod {
 
 	auto Scene::operator==(const Scene& other) const -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (this == &other)
 			return true;
 		if (m_ViewportWidth != other.m_ViewportWidth || m_ViewportHeight != other.m_ViewportHeight)
@@ -257,6 +303,9 @@ namespace Rod {
 
 	void Scene::ResizeViewport(uint32_t width, uint32_t height)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_ViewportWidth = width;
 		m_ViewportHeight = height;
 
@@ -273,6 +322,9 @@ namespace Rod {
 
 	auto Scene::FindPrimaryCamera() -> Entity
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		for (const auto [handle, camera] : View<CameraComponent>().each())
 		{
 			if (camera.Primary)
@@ -283,6 +335,9 @@ namespace Rod {
 
 	void Scene::SetCameraPrimary(Entity entity, bool primary)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (entity.m_Scene != this)
 			return;
 		auto* selected = entity.TryGetComponent<CameraComponent>();
@@ -302,6 +357,9 @@ namespace Rod {
 
 	auto Scene::FindEntityByUUID(UUID uuid) -> Entity
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto view = m_Registry.view<IDComponent>();
 		for (const auto entity : view)
 		{
@@ -314,6 +372,9 @@ namespace Rod {
 
 	auto Scene::FindEntityByName(const std::string& name) -> Entity
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto view = m_Registry.view<TagComponent>();
 		for (const auto entity : view)
 		{
@@ -326,6 +387,9 @@ namespace Rod {
 
 	void Scene::InitializeCamera(entt::entity handle, CameraComponent& component) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		component.Camera.SetViewportSize(m_ViewportWidth, m_ViewportHeight);
 		for (const auto [otherHandle, camera] : View<CameraComponent>().each())
 		{

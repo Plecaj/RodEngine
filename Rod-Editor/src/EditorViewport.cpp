@@ -7,6 +7,7 @@
 #include "Rod/Core/InputState.h"
 #include "Rod/Core/KeyCodes.h"
 #include "Rod/Core/MouseButtonCodes.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Events/Event.h"
 #include "Rod/Renderer/RenderDevice.h"
 #include "Rod/Renderer/SceneRenderer.h"
@@ -20,6 +21,9 @@ namespace Rod {
 	namespace {
 		[[nodiscard]] auto ToScreen(glm::vec2 pos) -> glm::vec2
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const ImVec2 origin = ImGui::GetMainViewport()->Pos;
 			return pos + glm::vec2{origin.x, origin.y};
 		}
@@ -33,11 +37,17 @@ namespace Rod {
 	    : m_Interaction(interaction), m_Input(input), m_Device(device), m_Renderer(renderer),
 	      m_EditorCamera(s_EditorFOV, s_EditorAspectRatio, s_EditorNearClip, s_EditorFarClip)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		CreateFramebuffer();
 	}
 
 	void EditorViewport::HandleButton(const MouseButtonChanged& button, EditorSceneManager& scenes)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!button.Down || !m_Interaction.ViewportHovered || ImGuizmo::IsOver())
 			return;
 
@@ -59,6 +69,9 @@ namespace Rod {
 
 	void EditorViewport::HandleScroll(const Scrolled& scroll, SceneState state)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (state == SceneState::Edit && m_Interaction.ViewportHovered && Contains(ToScreen(scroll.Position)))
 			m_EditorCamera.Zoom(scroll.Offset.y);
 	}
@@ -68,6 +81,9 @@ namespace Rod {
 	    const std::filesystem::path& assetsPath,
 	    const std::function<void(const std::filesystem::path&)>& openScene)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ViewportPanel::OnImGuiRender({
 		    .Framebuffer = *m_Framebuffer,
 		    .ActiveScene = scenes.GetActiveScene(),
@@ -88,6 +104,9 @@ namespace Rod {
 
 	void EditorViewport::CreateFramebuffer()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		FramebufferSpecification fbSpec;
 		fbSpec.Attachments = {
 		    FramebufferTextureSpecification{FramebufferTextureFormat::RGBA8},
@@ -101,6 +120,9 @@ namespace Rod {
 
 	void EditorViewport::OnUpdate(EditorSceneManager& scenes)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_Framebuffer->Bind();
 		m_Framebuffer->ClearColorAttachment(0, s_ClearColor);
 		m_Framebuffer->ClearColorAttachment(1, -1);
@@ -115,6 +137,9 @@ namespace Rod {
 
 	void EditorViewport::ResizeViewportIfNeeded(EditorSceneManager& scenes)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_ViewportSize != m_PendingViewportSize && m_PendingViewportSize.x >= 1.0f &&
 		    m_PendingViewportSize.y >= 1.0f)
 		{
@@ -127,6 +152,9 @@ namespace Rod {
 
 	void EditorViewport::RenderScene(EditorSceneManager& scenes)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		switch (scenes.GetState())
 		{
 			case SceneState::Edit: {
@@ -146,6 +174,9 @@ namespace Rod {
 
 	void EditorViewport::UpdateCamera()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const bool pan = m_Input.IsMouseDown(Mouse::ButtonMiddle);
 		const bool orbit = m_Input.IsMouseDown(Mouse::ButtonLeft);
 		const bool dolly = m_Input.IsMouseDown(Mouse::ButtonRight);
@@ -180,6 +211,9 @@ namespace Rod {
 
 	auto EditorViewport::Pick(glm::vec2 pos, Scene& scene) const -> Entity
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!Contains(pos))
 			return {};
 

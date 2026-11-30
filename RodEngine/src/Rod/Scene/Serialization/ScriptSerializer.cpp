@@ -1,6 +1,7 @@
 #include "rdpch.h"
 
 #include "ComponentSerializers.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Scene/Components.h"
 #include "Rod/Scripting/ScriptField.h"
 
@@ -12,6 +13,9 @@ namespace Rod::SceneSerialization {
 
 	void ScriptSerializer::Write(YAML::Emitter& out, const ScriptComponent& script)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		out << YAML::BeginMap;
 		out << YAML::Key << "ClassName" << YAML::Value << script.ClassName;
 		out << YAML::Key << "Fields" << YAML::Value << YAML::BeginSeq;
@@ -30,6 +34,9 @@ namespace Rod::SceneSerialization {
 
 	void ScriptSerializer::Read(const YAML::Node& node, ScriptComponent& script)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		script.ClassName = node["ClassName"].as<std::string>();
 
 		const auto fields = node["Fields"];

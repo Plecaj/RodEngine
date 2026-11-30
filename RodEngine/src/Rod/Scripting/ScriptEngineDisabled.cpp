@@ -1,6 +1,7 @@
 #include "rdpch.h"
 
 #include "Rod/Core/Log.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Scene/Entity.h"
 #include "ScriptEngine.h"
 
@@ -9,6 +10,9 @@ namespace Rod {
 	namespace {
 		void ReportUnavailable()
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			if (Log::IsInitialized())
 				Log::Core().warn("C# scripting is unavailable in this build");
 		}
@@ -29,12 +33,18 @@ namespace Rod {
 
 	auto ScriptEngine::BuildScripts() -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ReportUnavailable();
 		return false;
 	}
 
 	auto ScriptEngine::ReloadAssembly() -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ReportUnavailable();
 		return false;
 	}
@@ -75,6 +85,9 @@ namespace Rod {
 
 	auto ScriptEngine::GetScriptClasses() -> const std::unordered_map<std::string, ScriptClass>&
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		static const std::unordered_map<std::string, ScriptClass> emptyClasses;
 		return emptyClasses;
 	}

@@ -2,6 +2,8 @@
 
 #include "PerformancePanel.h"
 
+#include "Rod/Core/Profiler.h"
+
 // #include "Rod/Renderer/Renderer2D.h"
 
 #include "imgui.h"
@@ -10,6 +12,9 @@ namespace Rod {
 
 	void PerformancePanel::OnImGuiRender(float deltaTime)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ImGui::Begin("Performance");
 
 		constexpr float millisecondsPerSecond = 1000.0f;

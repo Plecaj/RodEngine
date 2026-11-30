@@ -1,5 +1,6 @@
 #include "rdpch.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Utils/PlatformUtils.h"
 #include "Rod/Utils/Process.h"
 
@@ -10,6 +11,9 @@ namespace Rod {
 
 	auto Platform::GetExecutablePath() -> std::filesystem::path
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return std::filesystem::read_symlink("/proc/self/exe");
 	}
 
@@ -18,6 +22,9 @@ namespace Rod {
 		ShowFileDialog(const char* filter, bool save, const std::string& initialDirectory = {}, bool directory = false)
 		    -> std::string
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			std::vector<std::string> arguments = {"zenity", "--file-selection"};
 			if (directory)
 				arguments.emplace_back("--directory");
@@ -60,16 +67,25 @@ namespace Rod {
 	// NOLINTBEGIN(readability-convert-member-functions-to-static)
 	auto FileDialogs::OpenFile(const char* filter, const std::string& initialDirectory) const -> std::string
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return ShowFileDialog(filter, false, initialDirectory);
 	}
 
 	auto FileDialogs::SelectFolder(const std::string& initialDirectory) const -> std::string
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return ShowFileDialog(nullptr, false, initialDirectory, true);
 	}
 
 	auto FileDialogs::SaveFile(const char* filter) const -> std::string
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return ShowFileDialog(filter, true);
 	}
 	// NOLINTEND(readability-convert-member-functions-to-static)

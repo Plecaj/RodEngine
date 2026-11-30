@@ -1,6 +1,7 @@
 #include "rdpch.h"
 
 #include "Rod/Core/Log.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Project/Project.h"
 #include "Rod/Project/ProjectExporter.h"
 #include "Rod/Project/ProjectSerializer.h"
@@ -14,6 +15,9 @@
 
 auto main(int argc, char* argv[]) -> int
 {
+	static constexpr auto profileLocation = ::Rod::Profiling::Location();
+	[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 	constexpr int argumentCount = 3;
 	if (argc != argumentCount)
 	{

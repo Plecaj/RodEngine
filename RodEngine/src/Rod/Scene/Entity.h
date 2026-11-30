@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Rod/Core/Core.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/UUID.h"
 #include "Scene.h"
 
@@ -20,6 +21,9 @@ namespace Rod {
 		template <typename T, typename... Args>
 		auto AddComponent(Args&&... args) -> T&
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			RD_CORE_ASSERT(!HasComponent<T>(), "Entity already has component");
 			return m_Scene->AddComponent<T>(m_EntityHandle, std::forward<Args>(args)...);
 		}
@@ -61,6 +65,9 @@ namespace Rod {
 		template <OptionalComponent T>
 		void RemoveComponent()
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			RD_CORE_ASSERT(HasComponent<T>(), "Entity does not have component");
 			m_Scene->RemoveComponent<T>(m_EntityHandle);
 		}

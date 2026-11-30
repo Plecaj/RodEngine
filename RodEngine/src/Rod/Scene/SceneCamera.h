@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Renderer/Camera.h"
 
 #include <glm/glm.hpp>
@@ -25,6 +26,9 @@ namespace Rod {
 
 		void SetProjectionType(ProjectionType type) noexcept
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			m_ProjectionType = type;
 			RecalculateProjection();
 		}
@@ -35,6 +39,9 @@ namespace Rod {
 		[[nodiscard]] auto GetPerspectiveVerticalFOV() const noexcept -> float { return m_PerspectiveFOV; }
 		void SetPerspectiveVerticalFOV(float fov) noexcept
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			m_PerspectiveFOV = fov;
 			RecalculateProjection();
 		}
@@ -42,6 +49,9 @@ namespace Rod {
 		[[nodiscard]] auto GetPerspectiveNearClip() const noexcept -> float { return m_PerspectiveNear; }
 		void SetPerspectiveNearClip(float nearClip) noexcept
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			m_PerspectiveNear = nearClip;
 			RecalculateProjection();
 		}
@@ -49,6 +59,9 @@ namespace Rod {
 		[[nodiscard]] auto GetPerspectiveFarClip() const noexcept -> float { return m_PerspectiveFar; }
 		void SetPerspectiveFarClip(float farClip) noexcept
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			m_PerspectiveFar = farClip;
 			RecalculateProjection();
 		}
@@ -58,6 +71,9 @@ namespace Rod {
 		[[nodiscard]] auto GetOrthographicSize() const noexcept -> float { return m_OrthographicSize; }
 		void SetOrthographicSize(float size) noexcept
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			m_OrthographicSize = size;
 			RecalculateProjection();
 		}
@@ -65,6 +81,9 @@ namespace Rod {
 		[[nodiscard]] auto GetOrthographicNearClip() const noexcept -> float { return m_OrthographicNear; }
 		void SetOrthographicNearClip(float nearClip) noexcept
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			m_OrthographicNear = nearClip;
 			RecalculateProjection();
 		}
@@ -72,6 +91,9 @@ namespace Rod {
 		[[nodiscard]] auto GetOrthographicFarClip() const noexcept -> float { return m_OrthographicFar; }
 		void SetOrthographicFarClip(float farClip) noexcept
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			m_OrthographicFar = farClip;
 			RecalculateProjection();
 		}

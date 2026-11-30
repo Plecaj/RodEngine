@@ -2,6 +2,8 @@
 
 #include "EditorCamera.h"
 
+#include "Rod/Core/Profiler.h"
+
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/quaternion.hpp>
 
@@ -26,17 +28,26 @@ namespace Rod {
 	    : Camera(glm::perspective(glm::radians(fov), aspectRatio, nearClip, farClip)), m_FOV(fov),
 	      m_AspectRatio(aspectRatio), m_NearClip(nearClip), m_FarClip(farClip)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		UpdateView();
 	}
 
 	void EditorCamera::UpdateProjection() noexcept
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		m_AspectRatio = m_ViewportWidth / m_ViewportHeight;
 		SetProjection(glm::perspective(glm::radians(m_FOV), m_AspectRatio, m_NearClip, m_FarClip));
 	}
 
 	void EditorCamera::UpdateView() noexcept
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		m_Position = CalculatePosition();
 
 		const glm::quat orientation = GetOrientation();
@@ -46,11 +57,17 @@ namespace Rod {
 
 	auto EditorCamera::PanSpeed() const noexcept -> std::pair<float, float>
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		return {PanFactor(m_ViewportWidth), PanFactor(m_ViewportHeight)};
 	}
 
 	auto EditorCamera::ZoomSpeed() const noexcept -> float
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		float distance = m_Distance * s_ZoomDistanceScale;
 		distance = std::max(distance, 0.0f);
 		float speed = distance * distance;
@@ -60,6 +77,9 @@ namespace Rod {
 
 	void EditorCamera::Pan(glm::vec2 delta) noexcept
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		delta *= s_MouseDeltaScale;
 		const auto [xSpeed, ySpeed] = PanSpeed();
 		m_FocalPoint += -GetRightDirection() * delta.x * xSpeed * m_Distance;
@@ -69,6 +89,9 @@ namespace Rod {
 
 	void EditorCamera::Orbit(glm::vec2 delta) noexcept
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		delta *= s_MouseDeltaScale;
 		const float yawSign = GetUpDirection().y < 0 ? -1.0f : 1.0f;
 		m_Yaw += yawSign * delta.x * s_RotationSpeed;
@@ -78,18 +101,27 @@ namespace Rod {
 
 	void EditorCamera::Dolly(float delta) noexcept
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		MouseZoom(delta * s_MouseDeltaScale);
 		UpdateView();
 	}
 
 	void EditorCamera::Zoom(float scroll) noexcept
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		MouseZoom(scroll * s_ScrollDeltaScale);
 		UpdateView();
 	}
 
 	void EditorCamera::MouseZoom(float delta) noexcept
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		m_Distance -= delta * ZoomSpeed();
 		if (m_Distance < 1.0f)
 		{
@@ -100,26 +132,41 @@ namespace Rod {
 
 	auto EditorCamera::GetUpDirection() const noexcept -> glm::vec3
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		return glm::rotate(GetOrientation(), glm::vec3(0.0f, 1.0f, 0.0f));
 	}
 
 	auto EditorCamera::GetRightDirection() const noexcept -> glm::vec3
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		return glm::rotate(GetOrientation(), glm::vec3(1.0f, 0.0f, 0.0f));
 	}
 
 	auto EditorCamera::GetForwardDirection() const noexcept -> glm::vec3
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		return glm::rotate(GetOrientation(), glm::vec3(0.0f, 0.0f, -1.0f));
 	}
 
 	auto EditorCamera::CalculatePosition() const noexcept -> glm::vec3
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		return m_FocalPoint - GetForwardDirection() * m_Distance;
 	}
 
 	auto EditorCamera::GetOrientation() const noexcept -> glm::quat
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		return {glm::vec3(-m_Pitch, -m_Yaw, 0.0f)};
 	}
 

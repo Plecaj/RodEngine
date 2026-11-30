@@ -2,6 +2,8 @@
 
 #include "Math.h"
 
+#include "Rod/Core/Profiler.h"
+
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/ext/quaternion_float.hpp>
 #include <glm/ext/scalar_constants.hpp>
@@ -18,6 +20,9 @@ namespace Rod::Math {
 	    glm::vec3& rotation,
 	    glm::vec3& scale) noexcept -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glm::quat orientation;
 		glm::vec3 skew;
 		glm::vec4 perspective;

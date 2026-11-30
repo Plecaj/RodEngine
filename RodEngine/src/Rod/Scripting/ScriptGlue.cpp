@@ -3,6 +3,7 @@
 #include "ScriptGlue.h"
 
 #include "Rod/Core/InputState.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Renderer/Mesh.h"
 #include "Rod/Renderer/RenderDevice.h"
 #include "Rod/Scene/Components.h"
@@ -27,6 +28,9 @@ namespace Rod {
 
 		[[nodiscard]] auto GetEntity(uint64_t entityID) -> Entity
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const auto scene = ScriptGlue::GetSceneContext();
 			if (!scene)
 				return {};
@@ -35,6 +39,9 @@ namespace Rod {
 
 		[[nodiscard]] auto AllocateString(const std::string& value) noexcept -> void*
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			auto* buffer = ScriptInterop::Allocate(value.size() + 1);
 			if (buffer)
 				std::memcpy(buffer, value.c_str(), value.size() + 1);
@@ -94,6 +101,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::LogMessage(int32_t level, const char* message)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		switch (level)
 		{
 			case s_LogLevelTrace:
@@ -135,6 +145,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::EntityCreate(const char* name) -> uint64_t
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_SceneContext)
 			return 0;
 		const Entity entity = s_SceneContext->CreateEntity(name ? name : "");
@@ -143,6 +156,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::EntityDestroy(uint64_t entityID)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_SceneContext)
 			return;
 		auto& scene = *s_SceneContext;
@@ -152,6 +168,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::EntityFindByName(const char* name) -> uint64_t
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!s_SceneContext || !name)
 			return 0;
 		const Entity entity = s_SceneContext->FindEntityByName(name);
@@ -160,12 +179,18 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::EntityGetName(uint64_t entityID) -> void*
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const Entity entity = GetEntity(entityID);
 		return AllocateString(entity ? entity.GetName() : "");
 	}
 
 	void RD_CDECL ScriptGlue::EntitySetName(uint64_t entityID, const char* name)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && name)
 			entity.GetComponent<TagComponent>().Tag = name;
@@ -173,6 +198,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::EntityHasComponent(uint64_t entityID, int32_t componentType) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const Entity entity = GetEntity(entityID);
 		if (!entity)
 			return false;
@@ -201,6 +229,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::EntityAddComponent(uint64_t entityID, int32_t componentType)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (!entity)
 			return;
@@ -237,6 +268,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::EntityRemoveComponent(uint64_t entityID, int32_t componentType)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (!entity)
 			return;
@@ -273,6 +307,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::CameraGetPrimary(uint64_t entityID) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<CameraComponent>() ? entity.GetComponent<CameraComponent>().Primary
 		                                                        : false;
@@ -280,12 +317,18 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::CameraSetPrimary(uint64_t entityID, bool value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (s_SceneContext)
 			s_SceneContext->SetCameraPrimary(s_SceneContext->FindEntityByUUID(UUID{entityID}), value);
 	}
 
 	auto RD_CDECL ScriptGlue::CameraGetFixedAspectRatio(uint64_t entityID) -> bool
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<CameraComponent>()
 		           ? entity.GetComponent<CameraComponent>().FixedAspectRatio
@@ -294,6 +337,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::CameraSetFixedAspectRatio(uint64_t entityID, bool value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<CameraComponent>())
 			entity.GetComponent<CameraComponent>().FixedAspectRatio = value;
@@ -301,6 +347,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::CameraGetProjectionType(uint64_t entityID) -> int32_t
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<CameraComponent>()
 		           ? static_cast<int32_t>(entity.GetComponent<CameraComponent>().Camera.GetProjectionType())
@@ -309,6 +358,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::CameraSetProjectionType(uint64_t entityID, int32_t value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<CameraComponent>())
 		{
@@ -319,6 +371,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::CameraGetPerspectiveVerticalFOV(uint64_t entityID) -> float
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<CameraComponent>()
 		           ? entity.GetComponent<CameraComponent>().Camera.GetPerspectiveVerticalFOV()
@@ -327,6 +382,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::CameraSetPerspectiveVerticalFOV(uint64_t entityID, float value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<CameraComponent>())
 			entity.GetComponent<CameraComponent>().Camera.SetPerspectiveVerticalFOV(value);
@@ -334,6 +392,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::CameraGetPerspectiveNearClip(uint64_t entityID) -> float
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<CameraComponent>()
 		           ? entity.GetComponent<CameraComponent>().Camera.GetPerspectiveNearClip()
@@ -342,6 +403,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::CameraSetPerspectiveNearClip(uint64_t entityID, float value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<CameraComponent>())
 			entity.GetComponent<CameraComponent>().Camera.SetPerspectiveNearClip(value);
@@ -349,6 +413,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::CameraGetPerspectiveFarClip(uint64_t entityID) -> float
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<CameraComponent>()
 		           ? entity.GetComponent<CameraComponent>().Camera.GetPerspectiveFarClip()
@@ -357,6 +424,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::CameraSetPerspectiveFarClip(uint64_t entityID, float value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<CameraComponent>())
 			entity.GetComponent<CameraComponent>().Camera.SetPerspectiveFarClip(value);
@@ -364,6 +434,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::CameraGetOrthographicSize(uint64_t entityID) -> float
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<CameraComponent>()
 		           ? entity.GetComponent<CameraComponent>().Camera.GetOrthographicSize()
@@ -372,6 +445,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::CameraSetOrthographicSize(uint64_t entityID, float value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<CameraComponent>())
 			entity.GetComponent<CameraComponent>().Camera.SetOrthographicSize(value);
@@ -379,6 +455,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::CameraGetOrthographicNearClip(uint64_t entityID) -> float
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<CameraComponent>()
 		           ? entity.GetComponent<CameraComponent>().Camera.GetOrthographicNearClip()
@@ -387,6 +466,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::CameraSetOrthographicNearClip(uint64_t entityID, float value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<CameraComponent>())
 			entity.GetComponent<CameraComponent>().Camera.SetOrthographicNearClip(value);
@@ -394,6 +476,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::CameraGetOrthographicFarClip(uint64_t entityID) -> float
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<CameraComponent>()
 		           ? entity.GetComponent<CameraComponent>().Camera.GetOrthographicFarClip()
@@ -402,6 +487,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::CameraSetOrthographicFarClip(uint64_t entityID, float value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<CameraComponent>())
 			entity.GetComponent<CameraComponent>().Camera.SetOrthographicFarClip(value);
@@ -409,6 +497,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::TransformGetTranslation(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<TransformComponent>()
 		           ? ToScript(entity.GetComponent<TransformComponent>().Translation)
@@ -417,6 +508,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::TransformSetTranslation(uint64_t entityID, ScriptVec3 value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<TransformComponent>())
 			entity.GetComponent<TransformComponent>().Translation = ToGLM(value);
@@ -424,6 +518,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::TransformGetRotation(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<TransformComponent>()
 		           ? ToScript(entity.GetComponent<TransformComponent>().Rotation)
@@ -432,6 +529,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::TransformSetRotation(uint64_t entityID, ScriptVec3 value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<TransformComponent>())
 			entity.GetComponent<TransformComponent>().Rotation = ToGLM(value);
@@ -439,6 +539,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::TransformGetScale(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<TransformComponent>()
 		           ? ToScript(entity.GetComponent<TransformComponent>().Scale)
@@ -447,6 +550,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::TransformSetScale(uint64_t entityID, ScriptVec3 value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<TransformComponent>())
 			entity.GetComponent<TransformComponent>().Scale = ToGLM(value);
@@ -454,6 +560,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::SpriteRendererGetColor(uint64_t entityID) -> ScriptGlue::ScriptVec4
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<SpriteRendererComponent>()
 		           ? ToScript(entity.GetComponent<SpriteRendererComponent>().Color)
@@ -462,6 +571,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::SpriteRendererSetColor(uint64_t entityID, ScriptVec4 value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<SpriteRendererComponent>())
 			entity.GetComponent<SpriteRendererComponent>().Color = ToGLM(value);
@@ -469,6 +581,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::SpriteRendererGetTilingFactor(uint64_t entityID) -> float
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<SpriteRendererComponent>()
 		           ? entity.GetComponent<SpriteRendererComponent>().TilingFactor
@@ -477,6 +592,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::SpriteRendererSetTilingFactor(uint64_t entityID, float value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<SpriteRendererComponent>())
 			entity.GetComponent<SpriteRendererComponent>().TilingFactor = value;
@@ -484,6 +602,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::SpriteRendererGetTexturePath(uint64_t entityID) -> void*
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (!entity || !entity.HasComponent<SpriteRendererComponent>() ||
 		    !entity.GetComponent<SpriteRendererComponent>().Texture)
@@ -493,6 +614,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::SpriteRendererSetTexturePath(uint64_t entityID, const char* path)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (!entity || !entity.HasComponent<SpriteRendererComponent>())
 			return;
@@ -518,6 +642,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::MeshGetPath(uint64_t entityID) -> void*
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (!entity || !entity.HasComponent<MeshComponent>() || !entity.GetComponent<MeshComponent>().Mesh)
 			return AllocateString("");
@@ -526,6 +653,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::MeshSetPath(uint64_t entityID, const char* path)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (!entity || !entity.HasComponent<MeshComponent>())
 			return;
@@ -548,6 +678,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::MeshGetAlbedo(uint64_t entityID) -> ScriptGlue::ScriptVec4
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (!entity || !entity.HasComponent<MeshComponent>() || !entity.GetComponent<MeshComponent>().Mesh)
 			return {.X = 1.0f, .Y = 1.0f, .Z = 1.0f, .W = 1.0f};
@@ -556,6 +689,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::MeshSetAlbedo(uint64_t entityID, ScriptVec4 value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<MeshComponent>() && entity.GetComponent<MeshComponent>().Mesh)
 			entity.GetComponent<MeshComponent>().Material.SetAlbedo(ToGLM(value));
@@ -563,6 +699,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::MeshGetEmissive(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (!entity || !entity.HasComponent<MeshComponent>() || !entity.GetComponent<MeshComponent>().Mesh)
 			return {};
@@ -571,6 +710,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::MeshSetEmissive(uint64_t entityID, ScriptVec3 value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<MeshComponent>() && entity.GetComponent<MeshComponent>().Mesh)
 			entity.GetComponent<MeshComponent>().Material.SetEmissive(ToGLM(value));
@@ -578,6 +720,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::MeshGetRoughness(uint64_t entityID) -> float
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<MeshComponent>() && entity.GetComponent<MeshComponent>().Mesh
 		           ? entity.GetComponent<MeshComponent>().Material.GetRoughness()
@@ -586,6 +731,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::MeshSetRoughness(uint64_t entityID, float value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<MeshComponent>() && entity.GetComponent<MeshComponent>().Mesh)
 			entity.GetComponent<MeshComponent>().Material.SetRoughness(value);
@@ -593,6 +741,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::MeshGetMetallic(uint64_t entityID) -> float
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<MeshComponent>() && entity.GetComponent<MeshComponent>().Mesh
 		           ? entity.GetComponent<MeshComponent>().Material.GetMetallic()
@@ -601,6 +752,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::MeshSetMetallic(uint64_t entityID, float value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<MeshComponent>() && entity.GetComponent<MeshComponent>().Mesh)
 			entity.GetComponent<MeshComponent>().Material.SetMetallic(value);
@@ -608,6 +762,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::DirectionalLightGetDirection(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<DirectionalLightComponent>()
 		           ? ToScript(entity.GetComponent<DirectionalLightComponent>().Direction)
@@ -616,6 +773,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::DirectionalLightSetDirection(uint64_t entityID, ScriptVec3 value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<DirectionalLightComponent>())
 			entity.GetComponent<DirectionalLightComponent>().Direction = glm::normalize(ToGLM(value));
@@ -623,6 +783,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::DirectionalLightGetColor(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<DirectionalLightComponent>()
 		           ? ToScript(entity.GetComponent<DirectionalLightComponent>().Color)
@@ -631,6 +794,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::DirectionalLightSetColor(uint64_t entityID, ScriptVec3 value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<DirectionalLightComponent>())
 			entity.GetComponent<DirectionalLightComponent>().Color = ToGLM(value);
@@ -638,6 +804,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::DirectionalLightGetIntensity(uint64_t entityID) -> float
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		return entity && entity.HasComponent<DirectionalLightComponent>()
 		           ? entity.GetComponent<DirectionalLightComponent>().Intensity
@@ -646,6 +815,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::DirectionalLightSetIntensity(uint64_t entityID, float value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<DirectionalLightComponent>())
 			entity.GetComponent<DirectionalLightComponent>().Intensity = value;
@@ -653,6 +825,9 @@ namespace Rod {
 
 	auto RD_CDECL ScriptGlue::ScriptGetClassName(uint64_t entityID) -> void*
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (!entity || !entity.HasComponent<ScriptComponent>())
 			return AllocateString("");
@@ -661,6 +836,9 @@ namespace Rod {
 
 	void RD_CDECL ScriptGlue::ScriptSetClassName(uint64_t entityID, const char* className)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Entity entity = GetEntity(entityID);
 		if (entity && entity.HasComponent<ScriptComponent>())
 			entity.GetComponent<ScriptComponent>().ClassName = className ? className : "";
@@ -678,6 +856,9 @@ namespace Rod {
 
 	auto ScriptGlue::GetNativeCalls() -> std::vector<NativeCall>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return {
 		    MakeNativeCall("Log.Message", LogMessage),
 		    MakeNativeCall("Input.IsKeyPressed", InputIsKeyPressed),

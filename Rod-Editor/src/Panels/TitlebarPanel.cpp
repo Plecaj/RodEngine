@@ -3,6 +3,7 @@
 #include "TitlebarPanel.h"
 
 #include "../EditorCommands.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/Window.h"
 #include "Rod/Renderer/RenderDevice.h"
 
@@ -21,6 +22,9 @@ namespace Rod {
 
 		void DrawButtonIcon(ImDrawList& drawList, ButtonIcon icon, const ImVec2& center)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			constexpr float restoreOffset = 2.0f;
 			constexpr float minimizeOffset = 4.0f;
 			constexpr ImU32 iconColor = IM_COL32(230, 233, 238, 255);
@@ -85,6 +89,9 @@ namespace Rod {
 
 		[[nodiscard]] auto DrawTitlebarButton(const char* id, ButtonIcon icon, const ImVec2& size) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			constexpr ImU32 closeActive = IM_COL32(150, 36, 44, 255);
 			constexpr ImU32 closeHovered = IM_COL32(196, 43, 54, 255);
 			constexpr ImU32 buttonActive = IM_COL32(66, 72, 80, 255);
@@ -128,12 +135,18 @@ namespace Rod {
 	    std::function<void()> requestClose)
 	    : m_Commands(commands), m_Window(window), m_RequestClose(std::move(requestClose))
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_Logo = device.LoadTexture2D("RodAssets/Textures/titlebarLogo.png");
 		m_ButtonSize = ImVec2(s_ButtonWidth, static_cast<float>(s_Height));
 	}
 
 	void TitlebarPanel::OnImGuiRender() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr ImU32 backgroundColor = IM_COL32(19, 22, 26, 255);
 		constexpr ImU32 borderColor = IM_COL32(45, 51, 60, 255);
 		constexpr ImVec2 logoInset{8.0f, 4.0f};
@@ -183,6 +196,9 @@ namespace Rod {
 
 	void TitlebarPanel::DrawFileMenu() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr ImVec2 framePadding{10.0f, 4.0f};
 		constexpr float frameRounding = 3.0f;
 		constexpr ImVec2 windowPadding{12.0f, 8.0f};
@@ -219,6 +235,9 @@ namespace Rod {
 
 	void TitlebarPanel::DrawButtons() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (DrawTitlebarButton("##Minimize", ButtonIcon::Minimize, m_ButtonSize))
 			m_Window.Minimize();
 

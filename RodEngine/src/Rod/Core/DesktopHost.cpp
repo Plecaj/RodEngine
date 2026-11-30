@@ -2,16 +2,24 @@
 
 #include "DesktopHost.h"
 
+#include "Profiler.h"
+
 namespace Rod {
 
 	DesktopHost::DesktopHost(const WindowProps& props)
 	    : m_Window(Window::Create(props)), m_Input(m_Window->GetCursor()), m_Framebuffer(m_Window->GetFramebufferSize())
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_Window->SetVSync(false);
 	}
 
 	auto DesktopHost::NextFrame() -> std::optional<Frame>
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		if (!m_Running)
 			return std::nullopt;
 
@@ -47,7 +55,12 @@ namespace Rod {
 
 	void DesktopHost::Present()
 	{
-		m_Window->Present();
+		{
+			static constexpr auto location = Profiling::Location("Swap buffers");
+			[[maybe_unused]] const Profiling::CpuZone<location> zone;
+			m_Window->Present();
+		}
+		Profiling::MarkFrame();
 	}
 
 	auto DesktopHost::IsDrawable() const noexcept -> bool

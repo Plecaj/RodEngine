@@ -3,6 +3,7 @@
 #include "LauncherApp.h"
 #include "Rod/Core/AppMain.h"
 #include "Rod/Core/DesktopHost.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/ImGui/ImGuiSession.h"
 #include "Rod/Renderer/RenderDevice.h"
 
@@ -17,6 +18,9 @@ namespace Rod {
 
 		auto LauncherWindowProps() -> WindowProps
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			WindowProps props{g_WindowTitle, g_LauncherWidth, g_LauncherHeight, "RodAssets/Textures/logo.png"};
 			props.Resizable = false;
 			props.Centered = true;
@@ -28,7 +32,13 @@ namespace Rod {
 
 auto main(int argc, char* /*argv*/[]) -> int
 {
+	static constexpr auto profileLocation = ::Rod::Profiling::Location();
+	[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 	return Rod::RunMain([argc] {
+		static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 		if (argc != 1)
 			throw std::invalid_argument("Launcher does not accept a project argument");
 

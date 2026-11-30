@@ -3,6 +3,7 @@
 #include "Renderer2D.h"
 
 #include "RenderDevice.h"
+#include "Rod/Platform/OpenGL/OpenGLProfiler.h"
 #include "ShaderLoader.h"
 
 #include <algorithm>
@@ -17,6 +18,9 @@ namespace Rod {
 	    : m_Device(device), m_VertexArray(device.CreateVertexArray()),
 	      m_CameraBuffer(device.CreateUniformBuffer(sizeof(glm::mat4))), m_Shader(shaders.Load("Texture.glsl"))
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		constexpr uint32_t vertexCapacity = s_QuadCapacity * s_VerticesPerQuad;
 		constexpr uint32_t indexCapacity = s_QuadCapacity * s_IndicesPerQuad;
 		const BufferLayout layout{
@@ -59,6 +63,9 @@ namespace Rod {
 
 	void Renderer2D::Begin(const glm::mat4& viewProjection)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		m_CameraBuffer->SetData(std::as_bytes(std::span{&viewProjection, 1}));
 		m_Vertices.clear();
 		m_Textures.resize(1);
@@ -72,6 +79,9 @@ namespace Rod {
 	    const glm::vec4& tint,
 	    int entityID)
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		if (m_Vertices.size() == static_cast<size_t>(s_QuadCapacity) * s_VerticesPerQuad)
 			Flush();
 
@@ -97,6 +107,9 @@ namespace Rod {
 
 	auto Renderer2D::AssignTextureSlot(const Ref<Texture2D>& texture) -> uint32_t
 	{
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> zone;
+
 		if (!texture)
 			return 0;
 
@@ -121,6 +134,10 @@ namespace Rod {
 	{
 		if (m_Vertices.empty())
 			return;
+
+		static constexpr auto location = Profiling::Location();
+		[[maybe_unused]] const Profiling::CpuZone<location> cpuZone;
+		[[maybe_unused]] const Profiling::GpuZone<location> gpuZone;
 
 		m_Shader->Bind();
 		m_CameraBuffer->BindBase(0);

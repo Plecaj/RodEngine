@@ -17,6 +17,7 @@ target_sources(RodEngine PUBLIC
         KeyCodes.h
         Log.h
         MouseButtonCodes.h
+        Profiler.h
         Timestep.h
         UUID.h
         Window.h

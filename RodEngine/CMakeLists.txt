@@ -32,3 +32,7 @@ target_link_libraries(RodEngine
 if(TARGET Rod::DotnetHost)
     target_link_libraries(RodEngine PRIVATE Rod::DotnetHost)
 endif()
+
+if(ROD_ENABLE_TRACY)
+    target_link_libraries(RodEngine PUBLIC Rod::Tracy)
+endif()

@@ -2,6 +2,7 @@
 
 #include "GLFWWindow.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/Window.h"
 #include "Rod/Platform/OpenGL/OpenGLContext.h"
 #include "Rod/Platform/StbImage.h"
@@ -16,11 +17,17 @@ namespace Rod {
 	namespace {
 		void GLFWErrorCallback(int error, const char* description)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			Log::Core().error("GLFW Error ({0}): {1}", error, description);
 		}
 
 		[[nodiscard]] auto GetMods(int mods) noexcept -> Modifiers
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const auto mask = static_cast<unsigned int>(mods);
 			return {
 			    .Control = (mask & static_cast<unsigned int>(GLFW_MOD_CONTROL)) != 0U,
@@ -33,6 +40,9 @@ namespace Rod {
 
 	void GLFWWindow::InitGLFW()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (s_WindowCount > 0)
 			return;
 
@@ -43,16 +53,25 @@ namespace Rod {
 
 	auto Window::Create(const WindowProps& props) -> Scope<Window>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return CreateScope<GLFWWindow>(props);
 	}
 
 	GLFWWindow::GLFWWindow(const WindowProps& props)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		Init(props);
 	}
 
 	void GLFWWindow::NativeWindowDeleter::operator()(GLFWwindow* window) const noexcept
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glfwDestroyWindow(window);
 		if (--s_WindowCount == 0)
 			glfwTerminate();
@@ -60,6 +79,9 @@ namespace Rod {
 
 	void GLFWWindow::Init(const WindowProps& props)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_Data.Title = props.Title;
 		m_Data.Width = props.Width;
 		m_Data.Height = props.Height;
@@ -82,6 +104,9 @@ namespace Rod {
 
 	void GLFWWindow::CreateNativeWindow(const WindowProps& props)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glfwDefaultWindowHints();
 		constexpr int openGLMajorVersion = 4;
 		constexpr int openGLMinorVersion = 6;
@@ -128,6 +153,9 @@ namespace Rod {
 
 	void GLFWWindow::SetGLFWCallbacks()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		SetWindowCallbacks();
 		SetKeyboardCallbacks();
 		SetMouseCallbacks();
@@ -135,7 +163,13 @@ namespace Rod {
 
 	void GLFWWindow::SetWindowCallbacks()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glfwSetWindowSizeCallback(m_Window.get(), [](GLFWwindow* window, int width, int height) {
+			static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 			auto& data = From(window).m_Data;
 			data.Width = static_cast<unsigned int>(width);
 			data.Height = static_cast<unsigned int>(height);
@@ -152,8 +186,14 @@ namespace Rod {
 
 	void GLFWWindow::SetKeyboardCallbacks()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 		glfwSetKeyCallback(m_Window.get(), [](GLFWwindow* window, int key, int, int action, int mods) {
+			static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 			KeyAction keyAction{};
 			switch (action)
 			{
@@ -175,6 +215,9 @@ namespace Rod {
 
 	void GLFWWindow::SetMouseCallbacks()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 		glfwSetMouseButtonCallback(m_Window.get(), [](GLFWwindow* window, int button, int action, int mods) {
 			auto& self = From(window);
@@ -197,6 +240,9 @@ namespace Rod {
 
 	void GLFWWindow::Queue(Event event) noexcept
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		try
 		{
 			m_Pending.push_back(event);
@@ -209,6 +255,9 @@ namespace Rod {
 
 	void GLFWWindow::SetTaskbarIcon(const std::string& iconFilepath) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (iconFilepath.empty())
 			return;
 
@@ -237,6 +286,9 @@ namespace Rod {
 
 	auto GLFWWindow::PollEvents(bool wait) -> std::span<const Event>
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr double idleTimeout = 0.05;
 		if (wait && m_Pending.empty() && !m_EventError)
 		{
@@ -262,6 +314,9 @@ namespace Rod {
 
 	auto GLFWWindow::GetFramebufferSize() const noexcept -> glm::uvec2
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		int width{}, height{};
 		glfwGetFramebufferSize(m_Window.get(), &width, &height);
 		return {static_cast<unsigned int>(width), static_cast<unsigned int>(height)};
@@ -269,12 +324,18 @@ namespace Rod {
 
 	void GLFWWindow::Minimize() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ResetWindowDrag();
 		glfwIconifyWindow(m_Window.get());
 	}
 
 	void GLFWWindow::Maximize() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ResetWindowDrag();
 		glfwMaximizeWindow(m_Window.get());
 	}
@@ -291,12 +352,18 @@ namespace Rod {
 
 	void GLFWWindow::Restore() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		ResetWindowDrag();
 		glfwRestoreWindow(m_Window.get());
 	}
 
 	void GLFWWindow::BeginWindowDrag() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (glfwGetMouseButton(m_Window.get(), GLFW_MOUSE_BUTTON_LEFT) != GLFW_PRESS)
 		{
 			ResetWindowDrag();
@@ -331,6 +398,9 @@ namespace Rod {
 
 	void GLFWWindow::UpdateWindowDrag() const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!m_WindowDragActive)
 			return;
 
@@ -341,6 +411,9 @@ namespace Rod {
 
 	auto GLFWWindow::GetMouseScreenPosition() const -> glm::vec2
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		int windowX{}, windowY{};
 		double mouseX{}, mouseY{};
 		glfwGetWindowPos(m_Window.get(), &windowX, &windowY);
@@ -353,6 +426,9 @@ namespace Rod {
 
 	void GLFWWindow::SetVSync(bool enabled)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (enabled)
 		{
 			glfwSwapInterval(1);

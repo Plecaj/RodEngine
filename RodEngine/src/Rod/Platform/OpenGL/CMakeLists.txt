@@ -3,6 +3,7 @@ target_sources(RodEngine PRIVATE
     OpenGLBuffer.h
     OpenGLContext.cpp
     OpenGLContext.h
+    OpenGLProfiler.h
     OpenGLFrameBuffer.cpp
     OpenGLFrameBuffer.h
     OpenGLRenderDevice.cpp

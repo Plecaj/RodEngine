@@ -2,6 +2,7 @@
 
 #include "Rod/Core/AppMain.h"
 #include "Rod/Core/DesktopHost.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Project/ProjectExporter.h"
 #include "Rod/Project/ProjectSerializer.h"
 #include "Rod/Renderer/RenderDevice.h"
@@ -12,7 +13,13 @@
 
 auto main(int argc, char* argv[]) -> int
 {
+	static constexpr auto profileLocation = ::Rod::Profiling::Location();
+	[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 	return Rod::RunMain([&] {
+		static constexpr auto callbackProfileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<callbackProfileLocation> callbackProfileZone;
+
 		const auto dir = Rod::Platform::GetExecutablePath().parent_path();
 		auto project = Rod::ReadProject(argc, argv);
 		if (!project)

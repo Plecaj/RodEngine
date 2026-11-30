@@ -2,6 +2,7 @@
 
 #include "OpenGLFrameBuffer.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Renderer/FrameBuffer.h"
 
 #include <glad/glad.h>
@@ -17,16 +18,25 @@ namespace Rod {
 
 		auto TextureTarget(bool multisampled) -> GLenum
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			return multisampled ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
 		}
 
 		void CreateTextures(bool multisampled, uint32_t* outID, uint32_t count)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			glCreateTextures(TextureTarget(multisampled), static_cast<GLsizei>(count), outID);
 		}
 
 		void BindTexture(bool multisampled, uint32_t id)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			glBindTexture(TextureTarget(multisampled), id);
 		}
 
@@ -37,6 +47,9 @@ namespace Rod {
 		    GLenum format,
 		    int index)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const bool multisampled = spec.Samples > 1;
 			if (multisampled)
 			{
@@ -73,6 +86,9 @@ namespace Rod {
 
 		void AttachDepthTexture(uint32_t id, const FramebufferSpecification& spec, FramebufferTextureFormat format)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			const bool hasStencil = format == FramebufferTextureFormat::DEPTH24STENCIL8;
 			const GLenum textureFormat = hasStencil ? GL_DEPTH24_STENCIL8 : GL_DEPTH_COMPONENT24;
 			const GLenum attachmentType = hasStencil ? GL_DEPTH_STENCIL_ATTACHMENT : GL_DEPTH_ATTACHMENT;
@@ -111,6 +127,9 @@ namespace Rod {
 
 		auto IsDepthFormat(FramebufferTextureFormat format) -> bool
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			switch (format)
 			{
 				case FramebufferTextureFormat::DEPTH24STENCIL8:
@@ -129,6 +148,9 @@ namespace Rod {
 
 	OpenGLFramebuffer::OpenGLFramebuffer(FramebufferSpecification spec) : m_Specification(std::move(spec))
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		for (auto attachmentSpec : m_Specification.Attachments.Attachments)
 		{
 			if (IsDepthFormat(attachmentSpec.TextureFormat))
@@ -146,6 +168,9 @@ namespace Rod {
 
 	OpenGLFramebuffer::~OpenGLFramebuffer()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glDeleteFramebuffers(1, &m_RendererID);
 		glDeleteTextures(static_cast<GLsizei>(m_ColorAttachments.size()), m_ColorAttachments.data());
 		glDeleteTextures(1, &m_DepthAttachment);
@@ -153,6 +178,9 @@ namespace Rod {
 
 	void OpenGLFramebuffer::Invalidate()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_RendererID != 0)
 		{
 			glDeleteFramebuffers(1, &m_RendererID);
@@ -234,17 +262,26 @@ namespace Rod {
 
 	void OpenGLFramebuffer::Bind()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glBindFramebuffer(GL_FRAMEBUFFER, m_RendererID);
 		glViewport(0, 0, static_cast<GLsizei>(m_Specification.Width), static_cast<GLsizei>(m_Specification.Height));
 	}
 
 	void OpenGLFramebuffer::Unbind()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
 
 	void OpenGLFramebuffer::Resize(uint32_t width, uint32_t height)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		constexpr uint32_t maxFramebufferSize = 8192;
 		if (width == 0 || height == 0 || width > maxFramebufferSize || height > maxFramebufferSize)
 		{
@@ -260,6 +297,9 @@ namespace Rod {
 
 	auto OpenGLFramebuffer::ReadPixel(uint32_t attachmentIndex, int x, int y) -> int
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		RD_CORE_ASSERT(
 		    attachmentIndex < m_ColorAttachments.size(),
 		    "Attachment index cannot be greater than ColorAttachments.size()");
@@ -272,6 +312,9 @@ namespace Rod {
 
 	void OpenGLFramebuffer::ClearColorAttachment(uint32_t attachmentIndex, const glm::vec4& color)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_ColorAttachmentSpecifications.at(attachmentIndex).TextureFormat != FramebufferTextureFormat::RGBA8)
 			throw std::invalid_argument("Floating-point clear requires an RGBA8 color attachment");
 
@@ -280,6 +323,9 @@ namespace Rod {
 
 	void OpenGLFramebuffer::ClearColorAttachment(uint32_t attachmentIndex, int value)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_ColorAttachmentSpecifications.at(attachmentIndex).TextureFormat != FramebufferTextureFormat::RedInteger)
 			throw std::invalid_argument("Integer clear requires a RedInteger color attachment");
 
@@ -289,6 +335,9 @@ namespace Rod {
 
 	void OpenGLFramebuffer::BindDepthAttachment(uint32_t slot) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		RD_CORE_ASSERT(m_DepthAttachment, "Framebuffer has no depth attachment");
 		glBindTextureUnit(slot, m_DepthAttachment);
 	}

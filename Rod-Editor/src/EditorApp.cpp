@@ -3,6 +3,7 @@
 #include "EditorApp.h"
 
 #include "Rod/Core/DesktopHost.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/ImGui/ImGuiFlags.h"
 #include "Rod/Project/Project.h"
 #include "Rod/Scripting/ScriptEngine.h"
@@ -27,6 +28,9 @@ namespace Rod {
 	          [&host] { host.RequestClose(); }),
 	      m_Input(m_Commands, m_Interaction)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_Commands.NewScene();
 		m_Commands.OpenScene(project.GetStartupScenePath());
 
@@ -43,12 +47,18 @@ namespace Rod {
 
 	EditorApp::~EditorApp()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		m_Commands.Stop();
 		ScriptEngine::Shutdown();
 	}
 
 	void EditorApp::Update(const Frame& frame)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		HandleInput(frame);
 		if (frame.Drawable)
 		{
@@ -63,6 +73,9 @@ namespace Rod {
 
 	void EditorApp::HandleInput(const Frame& frame)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		const auto popupFlags = CombineImGuiFlags(ImGuiPopupFlags_AnyPopupId, ImGuiPopupFlags_AnyPopupLevel);
 		const bool popupOpen = ImGui::IsPopupOpen(nullptr, popupFlags);
 		const ImGuiIO& imguiIO = ImGui::GetIO();

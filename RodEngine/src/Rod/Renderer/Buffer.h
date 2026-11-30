@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Rod/Core/Core.h"
+#include "Rod/Core/Profiler.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -122,6 +123,9 @@ namespace Rod {
 
 		BufferLayout(const std::initializer_list<BufferElement>& elements) : m_Elements(elements)
 		{
+			static constexpr auto profileLocation = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<profileLocation> profileZone;
+
 			CalculateOffsetsAndStride();
 		}
 		[[nodiscard]] constexpr auto GetStride() const noexcept -> uint32_t { return m_Stride; };
@@ -141,6 +145,9 @@ namespace Rod {
 	private:
 		void CalculateOffsetsAndStride() noexcept
 		{
+			static constexpr auto profileLocation = Profiling::Location();
+			[[maybe_unused]] const Profiling::CpuZone<profileLocation> profileZone;
+
 			uint32_t offset = 0;
 			m_Stride = 0;
 			for (auto& element : m_Elements)

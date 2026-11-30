@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Core/UUID.h"
 
 #include "entt.hpp"
@@ -62,6 +63,9 @@ namespace Rod {
 		template <typename Component, typename... Args>
 		auto AddComponent(entt::entity handle, Args&&... args) -> Component&
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			auto& component = m_Registry.emplace<Component>(handle, std::forward<Args>(args)...);
 			if constexpr (std::same_as<Component, CameraComponent>)
 				InitializeCamera(handle, component);
@@ -90,6 +94,9 @@ namespace Rod {
 		template <OptionalComponent Component>
 		void RemoveComponent(entt::entity handle)
 		{
+			static constexpr auto profileLocation = ::Rod::Profiling::Location();
+			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 			m_Registry.remove<Component>(handle);
 		}
 

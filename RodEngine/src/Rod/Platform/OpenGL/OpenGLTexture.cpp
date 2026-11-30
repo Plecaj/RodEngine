@@ -2,6 +2,7 @@
 
 #include "OpenGLTexture.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Platform/StbImage.h"
 
 #include <glad/glad.h>
@@ -16,6 +17,9 @@ namespace Rod {
 	OpenGLTexture2D::OpenGLTexture2D(uint32_t width, uint32_t height)
 	    : m_Width(width), m_Height(height), m_InternalFormat(GL_RGBA8), m_DataFormat(GL_RGBA)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glCreateTextures(GL_TEXTURE_2D, 1, &m_RendererID);
 
 		glTextureStorage2D(
@@ -31,6 +35,9 @@ namespace Rod {
 
 	OpenGLTexture2D::OpenGLTexture2D(const std::string& path) : m_Path(path)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		int width{}, height{}, channels{};
 		const ImagePixels data(stbi_load(path.c_str(), &width, &height, &channels, 0));
 
@@ -83,11 +90,16 @@ namespace Rod {
 
 	OpenGLTexture2D::~OpenGLTexture2D()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glDeleteTextures(1, &m_RendererID);
 	}
 
 	void OpenGLTexture2D::SetData(std::span<const std::byte> data)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
 
 		RD_CORE_ASSERT(
 		    data.size_bytes() == static_cast<size_t>(m_Width) * m_Height *
@@ -112,6 +124,9 @@ namespace Rod {
 
 	void OpenGLTexture2D::Bind(uint32_t slot) const
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		glBindTextureUnit(slot, m_RendererID);
 	}
 }

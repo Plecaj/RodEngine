@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Rod/Core/Log.h"
+#include "Rod/Core/Profiler.h"
 #include "Rod/Project/Project.h"
 
 #include <cstdio>
@@ -16,6 +17,9 @@ namespace Rod {
 	template <typename Run>
 	auto RunMain(Run&& run) -> int
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		try
 		{
 			Log::Init();

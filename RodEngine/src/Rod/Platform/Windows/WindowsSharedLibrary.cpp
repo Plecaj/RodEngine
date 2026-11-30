@@ -1,5 +1,6 @@
 #include "rdpch.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Utils/FunctionPointerCast.h"
 #include "Rod/Utils/SharedLibrary.h"
 
@@ -12,6 +13,9 @@ namespace Rod {
 
 	SharedLibrary::SharedLibrary(const std::filesystem::path& path) : m_Handle(LoadLibraryW(path.c_str()))
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!m_Handle)
 		{
 			const auto error = static_cast<int>(GetLastError());
@@ -21,6 +25,9 @@ namespace Rod {
 
 	void SharedLibrary::Close() noexcept
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_Handle)
 		{
 			FreeLibrary(static_cast<HMODULE>(m_Handle));
@@ -30,6 +37,9 @@ namespace Rod {
 
 	auto SharedLibrary::GetFunction(const char* name) const noexcept -> void*
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		return m_Handle ? FunctionPointerCast<void*>(GetProcAddress(static_cast<HMODULE>(m_Handle), name)) : nullptr;
 	}
 

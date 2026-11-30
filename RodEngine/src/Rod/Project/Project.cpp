@@ -2,6 +2,8 @@
 
 #include "Project.h"
 
+#include "Rod/Core/Profiler.h"
+
 namespace Rod {
 
 	Project::Project(std::filesystem::path manifestPath, ProjectProperties properties) noexcept
@@ -10,6 +12,9 @@ namespace Rod {
 
 	auto Project::GetAssetsPath() const -> std::filesystem::path
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_Properties.AssetsPath.empty())
 			return {};
 		return (GetDirectory() / m_Properties.AssetsPath).lexically_normal();
@@ -17,6 +22,9 @@ namespace Rod {
 
 	auto Project::GetStartupScenePath() const -> std::filesystem::path
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_Properties.StartupScenePath.empty())
 			return {};
 		return (GetDirectory() / m_Properties.StartupScenePath).lexically_normal();
@@ -24,6 +32,9 @@ namespace Rod {
 
 	auto Project::GetScriptProjectPath() const -> std::filesystem::path
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_Properties.ScriptsProjectPath.empty())
 			return {};
 		return (GetDirectory() / m_Properties.ScriptsProjectPath).lexically_normal();
@@ -31,6 +42,9 @@ namespace Rod {
 
 	auto Project::GetShadersPath() const -> std::filesystem::path
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (m_Properties.ShadersPath.empty())
 			return {};
 		return (GetDirectory() / m_Properties.ShadersPath).lexically_normal();

@@ -2,7 +2,12 @@
 
 #include "OpenGLContext.h"
 
+#include "Rod/Core/Profiler.h"
 #include "Rod/Utils/FunctionPointerCast.h"
+
+#ifdef TRACY_ENABLE
+	#include "OpenGLProfiler.h"
+#endif
 
 #include <GLFW/glfw3.h>
 #include <glad/glad.h>
@@ -11,8 +16,27 @@
 
 namespace Rod {
 
+#ifdef TRACY_ENABLE
+	namespace {
+		auto ProfileWindow() noexcept -> const GLFWwindow*&
+		{
+			static thread_local const GLFWwindow* s_Window = nullptr;
+			return s_Window;
+		}
+	}
+
+	auto Profiling::HasCurrentGpuContext() noexcept -> bool
+	{
+		const auto* window = ProfileWindow();
+		return window != nullptr && window == glfwGetCurrentContext();
+	}
+#endif
+
 	OpenGLContext::OpenGLContext(GLFWwindow* windowHandle) : m_WindowHandle(windowHandle)
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
 		if (!windowHandle)
 			throw std::invalid_argument("OpenGL window handle required");
 
@@ -43,10 +67,42 @@ namespace Rod {
 			    }
 		    },
 		    nullptr);
+
+#ifdef TRACY_ENABLE
+		GLint timestampBits = 0;
+		glGetQueryiv(GL_TIMESTAMP, GL_QUERY_COUNTER_BITS, &timestampBits);
+		if (timestampBits > 0)
+		{
+			m_ProfileContext = std::make_unique<tracy::GpuCtx>();
+			tracy::GetGpuCtx().ptr = m_ProfileContext.get();
+			ProfileWindow() = m_WindowHandle;
+		}
+#endif
 	}
+
+#ifdef TRACY_ENABLE
+	OpenGLContext::~OpenGLContext()
+	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
+		if (ProfileWindow() == m_WindowHandle)
+		{
+			tracy::GetGpuCtx().ptr = nullptr;
+			ProfileWindow() = nullptr;
+		}
+	}
+#endif
 
 	void OpenGLContext::SwapBuffers()
 	{
+		static constexpr auto profileLocation = ::Rod::Profiling::Location();
+		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+
+#ifdef TRACY_ENABLE
+		if (m_ProfileContext != nullptr && m_WindowHandle == glfwGetCurrentContext())
+			m_ProfileContext->Collect();
+#endif
 		glfwSwapBuffers(m_WindowHandle);
 	}
 

@@ -35,7 +35,10 @@ namespace {
 	};
 }
 
-TEST_CASE_METHOD(ProjectSerializationFixture, "Project manifests round trip all properties", "[project][serialization]")
+TEST_CASE_METHOD(
+    ProjectSerializationFixture,
+    "Project manifests round trip all properties",
+    "[integration][project][serialization]")
 {
 	const Rod::ProjectProperties properties{
 	    .Name = "Game: \"one\"\n# project",
@@ -66,7 +69,7 @@ TEST_CASE_METHOD(ProjectSerializationFixture, "Project manifests round trip all 
 TEST_CASE_METHOD(
     ProjectSerializationFixture,
     "Project manifests preserve an absolute shader directory",
-    "[project][serialization]")
+    "[integration][project][serialization]")
 {
 	const auto shaders = ManifestPath().parent_path() / "External Shaders";
 	const Rod::Project original{ManifestPath(), {.ShadersPath = shaders}};
@@ -82,7 +85,7 @@ TEST_CASE_METHOD(
 TEST_CASE_METHOD(
     ProjectSerializationFixture,
     "Invalid project manifests preserve existing properties",
-    "[project][serialization]")
+    "[integration][project][serialization]")
 {
 	SECTION("missing file")
 	{}
@@ -116,7 +119,7 @@ TEST_CASE_METHOD(
 	REQUIRE(project.GetProperties().ShadersPath == original.ShadersPath);
 }
 
-TEST_CASE_METHOD(ProjectSerializationFixture, "New projects resolve default paths", "[project]")
+TEST_CASE_METHOD(ProjectSerializationFixture, "New projects resolve default paths", "[unit][project][paths]")
 {
 	const Rod::Project project{ManifestPath(), {}};
 	const auto root = project.GetDirectory();
@@ -126,7 +129,10 @@ TEST_CASE_METHOD(ProjectSerializationFixture, "New projects resolve default path
 	REQUIRE(project.GetShadersPath() == std::filesystem::absolute("RodAssets/Shaders").lexically_normal());
 }
 
-TEST_CASE_METHOD(ProjectSerializationFixture, "Project initialization creates the default files", "[project]")
+TEST_CASE_METHOD(
+    ProjectSerializationFixture,
+    "Project initialization creates the default files",
+    "[integration][project][initialization]")
 {
 	const Rod::Project project{ManifestPath(), {}};
 
@@ -137,7 +143,10 @@ TEST_CASE_METHOD(ProjectSerializationFixture, "Project initialization creates th
 	REQUIRE(std::filesystem::is_regular_file(project.GetScriptProjectPath()));
 }
 
-TEST_CASE_METHOD(ProjectSerializationFixture, "The default startup scene contains a primary camera", "[project]")
+TEST_CASE_METHOD(
+    ProjectSerializationFixture,
+    "The default startup scene contains a primary camera",
+    "[integration][project][initialization]")
 {
 	const Rod::Project project{ManifestPath(), {}};
 	Rod::ProjectInitializer::CreateDefaultFiles(project);
@@ -151,7 +160,7 @@ TEST_CASE_METHOD(ProjectSerializationFixture, "The default startup scene contain
 TEST_CASE_METHOD(
     ProjectSerializationFixture,
     "Project initialization preserves an existing script project",
-    "[project]")
+    "[integration][project][initialization]")
 {
 	const Rod::Project project{ManifestPath(), {}};
 	std::filesystem::create_directories(project.GetScriptProjectPath().parent_path());
@@ -168,14 +177,17 @@ TEST_CASE_METHOD(
 TEST_CASE_METHOD(
     ProjectSerializationFixture,
     "Missing custom project files are rejected before creating defaults",
-    "[project]")
+    "[integration][project][initialization]")
 {
 	const Rod::Project project{ManifestPath(), {.ScriptsProjectPath = "Custom/Missing.csproj"}};
 	REQUIRE_THROWS_AS(Rod::ProjectInitializer::CreateDefaultFiles(project), std::runtime_error);
 	REQUIRE_FALSE(std::filesystem::exists(project.GetAssetsPath()));
 }
 
-TEST_CASE_METHOD(ProjectSerializationFixture, "Project defaults cannot escape through a directory symlink", "[project]")
+TEST_CASE_METHOD(
+    ProjectSerializationFixture,
+    "Project defaults cannot escape through a directory symlink",
+    "[integration][project][initialization]")
 {
 	const auto assets = ManifestPath().parent_path() / "Assets";
 	std::error_code error;

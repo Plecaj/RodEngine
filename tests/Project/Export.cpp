@@ -62,7 +62,10 @@ namespace {
 	};
 }
 
-TEST_CASE_METHOD(ExportFixture, "Game export packages the runtime and its dependencies", "[project][export]")
+TEST_CASE_METHOD(
+    ExportFixture,
+    "Game export packages the runtime and its dependencies",
+    "[integration][project][export]")
 {
 	const auto output = Root / "Export";
 
@@ -76,7 +79,7 @@ TEST_CASE_METHOD(ExportFixture, "Game export packages the runtime and its depend
 	REQUIRE(std::filesystem::is_regular_file(scriptAssembly.parent_path() / "Dependency.dll"));
 }
 
-TEST_CASE_METHOD(ExportFixture, "Game package paths remain valid after relocation", "[project][export]")
+TEST_CASE_METHOD(ExportFixture, "Game package paths remain valid after relocation", "[integration][project][export]")
 {
 	const auto output = Root / "Export";
 	Rod::ProjectExporter::Export(Source, Runtime, output);
@@ -93,7 +96,7 @@ TEST_CASE_METHOD(ExportFixture, "Game package paths remain valid after relocatio
 	REQUIRE(std::filesystem::is_regular_file(packaged.GetDirectory() / texture));
 }
 
-TEST_CASE_METHOD(ExportFixture, "Failed re-export preserves the previous package", "[project][export]")
+TEST_CASE_METHOD(ExportFixture, "Failed re-export preserves the previous package", "[integration][project][export]")
 {
 	const auto output = Root / "Export";
 	Rod::ProjectExporter::Export(Source, Runtime, output);
@@ -125,7 +128,7 @@ TEST_CASE_METHOD(ExportFixture, "Failed re-export preserves the previous package
 	}));
 }
 
-TEST_CASE_METHOD(ExportFixture, "Successful re-export replaces the previous package", "[project][export]")
+TEST_CASE_METHOD(ExportFixture, "Successful re-export replaces the previous package", "[integration][project][export]")
 {
 	const auto output = Root / "Export";
 	Rod::ProjectExporter::Export(Source, Runtime, output);
@@ -139,7 +142,10 @@ TEST_CASE_METHOD(ExportFixture, "Successful re-export replaces the previous pack
 	}));
 }
 
-TEST_CASE_METHOD(ExportFixture, "Export writes the supplied unsaved scene as the startup scene", "[project][export]")
+TEST_CASE_METHOD(
+    ExportFixture,
+    "Export writes the supplied unsaved scene as the startup scene",
+    "[integration][project][export]")
 {
 	const auto output = Root / "Export";
 	SECTION("new package")
@@ -157,7 +163,10 @@ TEST_CASE_METHOD(ExportFixture, "Export writes the supplied unsaved scene as the
 	REQUIRE(saved["Entities"][0]["TagComponent"]["Tag"].as<std::string>() == entity.GetName());
 }
 
-TEST_CASE_METHOD(ExportFixture, "Export rejects destinations that could overwrite source files", "[project][export]")
+TEST_CASE_METHOD(
+    ExportFixture,
+    "Export rejects destinations that could overwrite source files",
+    "[integration][project][export]")
 {
 	for (const auto& output : {Root, Source.GetDirectory(), Source.GetAssetsPath(), Source.GetAssetsPath() / "Export"})
 		REQUIRE_THROWS_AS(Rod::ProjectExporter::Export(Source, Runtime, output), std::runtime_error);

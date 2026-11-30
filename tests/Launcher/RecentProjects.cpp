@@ -49,7 +49,7 @@ namespace {
 TEST_CASE_METHOD(
     RecentProjectsFixture,
     "Recording recent projects retains the newest ten",
-    "[launcher][recent-projects]")
+    "[integration][launcher][recent-projects]")
 {
 	Rod::RecentProjects history;
 	for (int index = 0; index < 12; ++index)
@@ -62,7 +62,7 @@ TEST_CASE_METHOD(
 TEST_CASE_METHOD(
     RecentProjectsFixture,
     "Recent projects round-trip through the history file",
-    "[launcher][recent-projects]")
+    "[integration][launcher][recent-projects]")
 {
 	Rod::RecentProjects history;
 	history.Record(MakeProject("First"));
@@ -82,7 +82,7 @@ TEST_CASE_METHOD(
 TEST_CASE_METHOD(
     RecentProjectsFixture,
     "Reopening a recent project moves and updates its entry",
-    "[launcher][recent-projects]")
+    "[integration][launcher][recent-projects]")
 {
 	auto first = MakeProject("First");
 	Rod::RecentProjects history;
@@ -96,7 +96,10 @@ TEST_CASE_METHOD(
 	REQUIRE(history.GetEntries().back().Name == "Second");
 }
 
-TEST_CASE_METHOD(RecentProjectsFixture, "A missing history file clears recent projects", "[launcher][recent-projects]")
+TEST_CASE_METHOD(
+    RecentProjectsFixture,
+    "A missing history file clears recent projects",
+    "[integration][launcher][recent-projects]")
 {
 	Rod::RecentProjects history;
 	history.Record(MakeProject("Existing"));
@@ -106,7 +109,10 @@ TEST_CASE_METHOD(RecentProjectsFixture, "A missing history file clears recent pr
 	REQUIRE(history.GetEntries().empty());
 }
 
-TEST_CASE_METHOD(RecentProjectsFixture, "Invalid history preserves recent projects", "[launcher][recent-projects]")
+TEST_CASE_METHOD(
+    RecentProjectsFixture,
+    "Invalid history preserves recent projects",
+    "[integration][launcher][recent-projects]")
 {
 	Rod::RecentProjects history;
 	history.Record(MakeProject("Existing"));
@@ -124,7 +130,10 @@ TEST_CASE_METHOD(RecentProjectsFixture, "Invalid history preserves recent projec
 	REQUIRE(history.GetEntries().front().Name == "Existing");
 }
 
-TEST_CASE_METHOD(RecentProjectsFixture, "History loading skips invalid entries", "[launcher][recent-projects]")
+TEST_CASE_METHOD(
+    RecentProjectsFixture,
+    "History loading skips invalid entries",
+    "[integration][launcher][recent-projects]")
 {
 	YAML::Emitter out;
 	out << YAML::BeginMap << YAML::Key << "RecentProjects" << YAML::Value << YAML::BeginSeq;
@@ -141,7 +150,10 @@ TEST_CASE_METHOD(RecentProjectsFixture, "History loading skips invalid entries",
 	REQUIRE(history.GetEntries().front().Name == "Valid");
 }
 
-TEST_CASE_METHOD(RecentProjectsFixture, "History loading skips duplicate entries", "[launcher][recent-projects]")
+TEST_CASE_METHOD(
+    RecentProjectsFixture,
+    "History loading skips duplicate entries",
+    "[integration][launcher][recent-projects]")
 {
 	YAML::Emitter out;
 	out << YAML::BeginMap << YAML::Key << "RecentProjects" << YAML::Value << YAML::BeginSeq;
@@ -163,7 +175,7 @@ TEST_CASE_METHOD(RecentProjectsFixture, "History loading skips duplicate entries
 TEST_CASE_METHOD(
     RecentProjectsFixture,
     "History loading applies the limit after filtering entries",
-    "[launcher][recent-projects]")
+    "[integration][launcher][recent-projects]")
 {
 	YAML::Emitter out;
 	out << YAML::BeginMap << YAML::Key << "RecentProjects" << YAML::Value << YAML::BeginSeq;

@@ -6,7 +6,7 @@
 
 #include <stdexcept>
 
-TEST_CASE("Texture loading rejects a missing image", "[renderer]")
+TEST_CASE("Texture loading rejects a missing image", "[integration][renderer][texture]")
 {
 	REQUIRE_THROWS_AS(Rod::OpenGLTexture2D(std::string{}), std::runtime_error);
 }

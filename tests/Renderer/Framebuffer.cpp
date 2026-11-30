@@ -12,7 +12,7 @@
 TEST_CASE_METHOD(
     Rod::Tests::OpenGLFixture,
     "Framebuffer attachments match the configured dimensions",
-    "[renderer][opengl]")
+    "[integration][renderer][framebuffer][opengl]")
 {
 	Rod::FramebufferSpecification spec;
 	spec.Width = 32;
@@ -56,7 +56,7 @@ TEST_CASE_METHOD(
 TEST_CASE_METHOD(
     Rod::Tests::OpenGLFixture,
     "Clearing an integer attachment updates picking pixels",
-    "[renderer][opengl]")
+    "[integration][renderer][framebuffer][opengl]")
 {
 	Rod::FramebufferSpecification spec;
 	spec.Width = 32;
@@ -84,7 +84,10 @@ TEST_CASE_METHOD(
 	REQUIRE(glGetError() == GL_NO_ERROR);
 }
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Clearing an RGBA attachment updates color pixels", "[renderer][opengl]")
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Clearing an RGBA attachment updates color pixels",
+    "[integration][renderer][framebuffer][opengl]")
 {
 	Rod::FramebufferSpecification spec;
 	spec.Width = 32;

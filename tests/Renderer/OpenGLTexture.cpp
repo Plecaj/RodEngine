@@ -7,7 +7,10 @@
 #include <catch2/catch_test_macros.hpp>
 #include <glad/glad.h>
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Textures load RGB and RGBA pixels", "[renderer][opengl]")
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Textures load RGB and RGBA pixels",
+    "[integration][renderer][texture][opengl]")
 {
 	std::string filename;
 	uint8_t whiteAlpha = 255;
@@ -33,7 +36,7 @@ TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Textures load RGB and RGBA pixels",
 	REQUIRE(glGetError() == GL_NO_ERROR);
 }
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Textures upload pixel data", "[renderer][opengl]")
+TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Textures upload pixel data", "[integration][renderer][texture][opengl]")
 {
 	const auto expected = std::to_array<uint8_t>({255, 0, 0, 255, 0, 255, 0, 255});
 	const auto texture = Rod::RenderDevice{}.CreateTexture2D(2, 1);

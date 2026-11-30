@@ -33,7 +33,10 @@ namespace {
 	}
 }
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Engine shaders compile and link", "[renderer][opengl]")
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Engine shaders compile and link",
+    "[integration][renderer][shader][opengl]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 
@@ -43,7 +46,7 @@ TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Engine shaders compile and link", "
 TEST_CASE_METHOD(
     Rod::Tests::OpenGLFixture,
     "Engine shaders reload without rewriting cached artifacts",
-    "[renderer][opengl]")
+    "[integration][renderer][shader-cache][opengl]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const auto cacheDirectory = directory.GetPath() / "cache";
@@ -74,7 +77,7 @@ TEST_CASE_METHOD(
 TEST_CASE_METHOD(
     Rod::Tests::OpenGLFixture,
     "Shader compile options select separate cached artifacts",
-    "[renderer][shader-cache][opengl]")
+    "[integration][renderer][shader-cache][opengl]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const Rod::ShaderLoader loader(ROD_TEST_SHADER_DIRECTORY, directory.GetPath());

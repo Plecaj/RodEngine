@@ -104,7 +104,7 @@ Fields:
 	}
 }
 
-TEST_CASE("Camera deserialization reads the stored settings", "[scene][serialization][component]")
+TEST_CASE("Camera deserialization reads the stored settings", "[unit][scene][serialization]")
 {
 	Rod::CameraComponent camera;
 
@@ -113,7 +113,7 @@ TEST_CASE("Camera deserialization reads the stored settings", "[scene][serializa
 	RequireCameraSettings(camera);
 }
 
-TEST_CASE("Camera settings survive a serialization round trip", "[scene][serialization][component]")
+TEST_CASE("Camera settings survive a serialization round trip", "[unit][scene][serialization]")
 {
 	Rod::CameraComponent camera;
 	CameraSerializer::Read(CameraYaml(), camera);
@@ -125,7 +125,7 @@ TEST_CASE("Camera settings survive a serialization round trip", "[scene][seriali
 	RequireCameraSettings(restored);
 }
 
-TEST_CASE("Script deserialization reads the stored settings", "[scene][serialization][component]")
+TEST_CASE("Script deserialization reads the stored settings", "[unit][scene][serialization]")
 {
 	Rod::ScriptComponent script;
 
@@ -134,7 +134,7 @@ TEST_CASE("Script deserialization reads the stored settings", "[scene][serializa
 	RequireScriptSettings(script);
 }
 
-TEST_CASE("Script metadata and values survive a serialization round trip", "[scene][serialization][component]")
+TEST_CASE("Script metadata and values survive a serialization round trip", "[unit][scene][serialization]")
 {
 	Rod::ScriptComponent script;
 	ScriptSerializer::Read(ScriptYaml(), script);
@@ -146,7 +146,7 @@ TEST_CASE("Script metadata and values survive a serialization round trip", "[sce
 	RequireScriptSettings(restored);
 }
 
-TEST_CASE("Sprite settings round-trip without a texture", "[scene][serialization][component]")
+TEST_CASE("Sprite settings round-trip without a texture", "[unit][scene][serialization]")
 {
 	const std::filesystem::path projectDirectory = "My Project";
 	const AssetPaths paths{projectDirectory};
@@ -164,7 +164,7 @@ TEST_CASE("Sprite settings round-trip without a texture", "[scene][serialization
 	REQUIRE_FALSE(restored.Texture);
 }
 
-TEST_CASE("Sprite serialization writes project-relative texture paths", "[scene][serialization][component]")
+TEST_CASE("Sprite serialization writes project-relative texture paths", "[unit][scene][serialization]")
 {
 	const std::filesystem::path projectDirectory = "My Project";
 	const AssetPaths paths{projectDirectory};
@@ -176,7 +176,7 @@ TEST_CASE("Sprite serialization writes project-relative texture paths", "[scene]
 	REQUIRE(withTexture["Texture"].as<std::string>() == "Content/Textures/Player.png");
 }
 
-TEST_CASE("Mesh serialization preserves an unset mesh", "[scene][serialization][component]")
+TEST_CASE("Mesh serialization preserves an unset mesh", "[unit][scene][serialization]")
 {
 	const AssetPaths paths;
 	const MeshSerializer serializer{paths};
@@ -188,7 +188,7 @@ TEST_CASE("Mesh serialization preserves an unset mesh", "[scene][serialization][
 	REQUIRE_FALSE(restored.Mesh);
 }
 
-TEST_CASE("Directional light serialization preserves its settings", "[scene][serialization][component]")
+TEST_CASE("Directional light serialization preserves its settings", "[unit][scene][serialization]")
 {
 	const Rod::DirectionalLightComponent light{{-0.25f, -0.5f, 0.75f}, {1.0f, 0.5f, 0.25f}, 3.5f};
 	Rod::DirectionalLightComponent restored;

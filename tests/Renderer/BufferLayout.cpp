@@ -4,7 +4,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("Buffer layouts pack vertex attributes", "[renderer][buffer]")
+TEST_CASE("Buffer layouts pack vertex attributes", "[unit][renderer][buffer]")
 {
 	const Rod::BufferLayout layout = {
 	    {Rod::ShaderDataType::Float3, "Position"},
@@ -20,7 +20,7 @@ TEST_CASE("Buffer layouts pack vertex attributes", "[renderer][buffer]")
 	REQUIRE(layout.GetStride() == 24);
 }
 
-TEST_CASE("Buffer elements describe shader types", "[renderer][buffer]")
+TEST_CASE("Buffer elements describe shader types", "[unit][renderer][buffer]")
 {
 	struct TypeCase
 	{

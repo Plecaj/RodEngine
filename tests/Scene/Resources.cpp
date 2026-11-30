@@ -10,7 +10,10 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Scene assets load after relocation", "[scene][serialization][opengl]")
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Scene assets load after relocation",
+    "[integration][scene][serialization][opengl]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const auto project = directory.GetPath() / "Original";

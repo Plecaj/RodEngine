@@ -8,7 +8,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/euler_angles.hpp>
 
-TEST_CASE("Transform decomposition keeps translation, rotation and scale", "[math]")
+TEST_CASE("Transform decomposition keeps translation, rotation and scale", "[unit][math]")
 {
 	const glm::mat4 transform = glm::translate(glm::mat4(1.0f), glm::vec3(2.0f, -3.0f, 4.0f)) *
 	                            glm::eulerAngleXYZ(0.3f, -0.4f, 0.5f) *
@@ -31,7 +31,7 @@ TEST_CASE("Transform decomposition keeps translation, rotation and scale", "[mat
 	}
 }
 
-TEST_CASE("Transform decomposition rejects a singular transform", "[math]")
+TEST_CASE("Transform decomposition rejects a singular transform", "[unit][math]")
 {
 	const glm::mat4 transform = glm::scale(glm::mat4(1.0f), glm::vec3(1.0f, 0.0f, 1.0f));
 

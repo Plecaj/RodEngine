@@ -23,7 +23,7 @@ namespace {
 TEST_CASE_METHOD(
     EditorSceneFixture,
     "Creating an editor scene clears the previous scene and path",
-    "[editor][scene-manager]")
+    "[integration][editor][scene-manager]")
 {
 	Scenes.GetActiveScene().CreateEntity("Saved");
 	Scenes.SaveScene(ScenePath);
@@ -36,7 +36,7 @@ TEST_CASE_METHOD(
 TEST_CASE_METHOD(
     EditorSceneFixture,
     "Opening a saved editor scene restores its contents and path",
-    "[editor][scene-manager]")
+    "[integration][editor][scene-manager]")
 {
 	Scenes.GetActiveScene().CreateEntity("Saved");
 	Scenes.SaveScene(ScenePath);
@@ -48,7 +48,10 @@ TEST_CASE_METHOD(
 	REQUIRE(restored.GetActiveScene().FindEntityByName("Saved"));
 }
 
-TEST_CASE_METHOD(EditorSceneFixture, "Saving during Play writes the authored scene", "[editor][scene-manager]")
+TEST_CASE_METHOD(
+    EditorSceneFixture,
+    "Saving during Play writes the authored scene",
+    "[integration][editor][scene-manager]")
 {
 	Scenes.GetEditorScene().CreateEntity("Authored");
 	Scenes.Play();
@@ -61,7 +64,10 @@ TEST_CASE_METHOD(EditorSceneFixture, "Saving during Play writes the authored sce
 	REQUIRE_FALSE(restored.GetActiveScene().FindEntityByName("Runtime only"));
 }
 
-TEST_CASE_METHOD(EditorSceneFixture, "Opening an editor scene during Play returns to Edit", "[editor][scene-manager]")
+TEST_CASE_METHOD(
+    EditorSceneFixture,
+    "Opening an editor scene during Play returns to Edit",
+    "[integration][editor][scene-manager]")
 {
 	Scenes.SaveScene(ScenePath);
 	Scenes.Play();

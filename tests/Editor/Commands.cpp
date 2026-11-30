@@ -10,7 +10,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("Scene commands clear stale entity references", "[editor][commands]")
+TEST_CASE("Scene commands clear stale entity references", "[integration][editor][commands]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const Rod::Project project{directory.GetPath() / "test.rodproj", {}};
@@ -36,7 +36,7 @@ TEST_CASE("Scene commands clear stale entity references", "[editor][commands]")
 	REQUIRE(interaction.HoveredEntity == Rod::Entity{});
 }
 
-TEST_CASE("Failed open commands preserve the scene and selection", "[editor][commands]")
+TEST_CASE("Failed open commands preserve the scene and selection", "[integration][editor][commands]")
 {
 	if (!Rod::Log::IsInitialized())
 		Rod::Log::Init();

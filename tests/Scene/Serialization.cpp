@@ -39,7 +39,7 @@ namespace {
 	};
 }
 
-TEST_CASE_METHOD(SerializationFixture, "Scene save replaces an existing file", "[scene][serialization]")
+TEST_CASE_METHOD(SerializationFixture, "Scene save replaces an existing file", "[integration][scene][serialization]")
 {
 	WriteScene(std::string(4096, 'x'));
 	Rod::Scene scene;
@@ -52,7 +52,10 @@ TEST_CASE_METHOD(SerializationFixture, "Scene save replaces an existing file", "
 	REQUIRE(std::filesystem::file_size(Filepath()) < 4096);
 }
 
-TEST_CASE_METHOD(SerializationFixture, "Scene serialization round-trips entity components", "[scene][serialization]")
+TEST_CASE_METHOD(
+    SerializationFixture,
+    "Scene serialization round-trips entity components",
+    "[integration][scene][serialization]")
 {
 	Rod::Scene original;
 	original.ResizeViewport(1920, 1080);
@@ -75,7 +78,7 @@ TEST_CASE_METHOD(SerializationFixture, "Scene serialization round-trips entity c
 	REQUIRE(restored == original);
 }
 
-TEST_CASE_METHOD(SerializationFixture, "Empty scenes load", "[scene][serialization]")
+TEST_CASE_METHOD(SerializationFixture, "Empty scenes load", "[integration][scene][serialization]")
 {
 	WriteScene("Scene: Empty\nEntities: []\n");
 	Rod::Scene scene;
@@ -83,7 +86,10 @@ TEST_CASE_METHOD(SerializationFixture, "Empty scenes load", "[scene][serializati
 	REQUIRE(scene == Rod::Scene{});
 }
 
-TEST_CASE_METHOD(SerializationFixture, "Scene loading takes the first marked camera", "[scene][serialization]")
+TEST_CASE_METHOD(
+    SerializationFixture,
+    "Scene loading takes the first marked camera",
+    "[integration][scene][serialization]")
 {
 	const auto camera = YAML::Load(R"(
 Camera:
@@ -120,7 +126,7 @@ FixedAspectRatio: false)");
 TEST_CASE_METHOD(
     SerializationFixture,
     "Scene asset inspection reads references without loading assets",
-    "[scene][serialization]")
+    "[integration][scene][serialization]")
 {
 	WriteScene(R"(
 Scene: Assets
@@ -135,7 +141,7 @@ Entities:
 	REQUIRE(paths == std::vector<std::filesystem::path>{"Assets/ship.png", "Assets/ship.glb"});
 }
 
-TEST_CASE_METHOD(SerializationFixture, "Invalid scene files preserve the scene", "[scene][serialization]")
+TEST_CASE_METHOD(SerializationFixture, "Invalid scene files preserve the scene", "[integration][scene][serialization]")
 {
 	SECTION("missing file")
 	{}
@@ -174,7 +180,7 @@ Entities:
 TEST_CASE_METHOD(
     SerializationFixture,
     "Missing project-relative assets roll back scene loading",
-    "[scene][serialization][project]")
+    "[integration][scene][serialization]")
 {
 	const auto projectDirectory = std::filesystem::path(Filepath()).parent_path() / "My Project";
 	std::filesystem::path assetPath;

@@ -33,7 +33,9 @@ namespace {
 	}
 }
 
-TEST_CASE("The managed runtime can reopen after its previous instance is destroyed", "[scripting][loading]")
+TEST_CASE(
+    "The managed runtime can reopen after its previous instance is destroyed",
+    "[integration][scripting][runtime][dotnet]")
 {
 	const std::filesystem::path corePath = ROD_TEST_CORE_ASSEMBLY_PATH;
 	const auto configPath = corePath.parent_path() / "Rod.ScriptCore.runtimeconfig.json";
@@ -48,7 +50,7 @@ TEST_CASE("The managed runtime can reopen after its previous instance is destroy
 	REQUIRE(reopened.GetFunction(hostType, "Shutdown") != nullptr);
 }
 
-TEST_CASE("Failed managed assembly loads preserve the active assembly", "[scripting][loading]")
+TEST_CASE("Failed managed assembly loads preserve the active assembly", "[integration][scripting][runtime][dotnet]")
 {
 	const std::filesystem::path corePath = ROD_TEST_CORE_ASSEMBLY_PATH;
 	const auto configPath = corePath.parent_path() / "Rod.ScriptCore.runtimeconfig.json";

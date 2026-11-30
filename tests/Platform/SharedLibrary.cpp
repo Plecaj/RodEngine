@@ -8,12 +8,12 @@
 
 #include <stdexcept>
 
-TEST_CASE("Shared libraries reject a missing file", "[platform][loading]")
+TEST_CASE("Shared libraries reject a missing file", "[integration][platform][shared-library]")
 {
 	REQUIRE_THROWS_AS(Rod::SharedLibrary(std::string(ROD_TEST_LIBRARY_PATH) + ".missing"), std::runtime_error);
 }
 
-TEST_CASE("Shared libraries resolve callable symbols", "[platform][loading]")
+TEST_CASE("Shared libraries resolve callable symbols", "[integration][platform][shared-library]")
 {
 	const Rod::SharedLibrary library(ROD_TEST_LIBRARY_PATH);
 	auto* const address = library.GetFunction("RodTestValue");
@@ -22,14 +22,14 @@ TEST_CASE("Shared libraries resolve callable symbols", "[platform][loading]")
 	REQUIRE(Rod::FunctionPointerCast<int (*)()>(address)() == 42);
 }
 
-TEST_CASE("Shared libraries return null for missing symbols", "[platform][loading]")
+TEST_CASE("Shared libraries return null for missing symbols", "[integration][platform][shared-library]")
 {
 	const Rod::SharedLibrary library(ROD_TEST_LIBRARY_PATH);
 
 	REQUIRE(library.GetFunction("MissingFunction") == nullptr);
 }
 
-TEST_CASE("Shared library move construction transfers ownership", "[platform][loading]")
+TEST_CASE("Shared library move construction transfers ownership", "[integration][platform][shared-library]")
 {
 	Rod::SharedLibrary library(ROD_TEST_LIBRARY_PATH);
 
@@ -40,7 +40,7 @@ TEST_CASE("Shared library move construction transfers ownership", "[platform][lo
 	REQUIRE(moved.IsLoaded());
 }
 
-TEST_CASE("Shared library move assignment transfers ownership", "[platform][loading]")
+TEST_CASE("Shared library move assignment transfers ownership", "[integration][platform][shared-library]")
 {
 	Rod::SharedLibrary library(ROD_TEST_LIBRARY_PATH);
 	Rod::SharedLibrary replacement(ROD_TEST_LIBRARY_PATH);

@@ -6,7 +6,7 @@
 
 #include <stdexcept>
 
-TEST_CASE("Script metadata resolves a class by its full name", "[scripting][loading]")
+TEST_CASE("Script metadata resolves a class by its full name", "[unit][scripting][assembly]")
 {
 	Rod::ScriptAssembly assembly("Game.dll", R"({"classes":[{
 "fullName":"Game.Player","namespace":"Game","name":"Player","fields":[]}]})");
@@ -15,7 +15,7 @@ TEST_CASE("Script metadata resolves a class by its full name", "[scripting][load
 	REQUIRE_FALSE(assembly.GetClass("Game.Missing").has_value());
 }
 
-TEST_CASE("Script metadata loads a field's type and default value", "[scripting][loading]")
+TEST_CASE("Script metadata loads a field's type and default value", "[unit][scripting][assembly]")
 {
 	Rod::ScriptAssembly assembly("Game.dll", R"({"classes":[{
 "fullName":"Game.Player","namespace":"Game","name":"Player",
@@ -29,7 +29,7 @@ TEST_CASE("Script metadata loads a field's type and default value", "[scripting]
 	REQUIRE(speed.Value == "3.5");
 }
 
-TEST_CASE("Invalid script metadata is rejected", "[scripting][loading]")
+TEST_CASE("Invalid script metadata is rejected", "[unit][scripting][assembly]")
 {
 	std::string metadata;
 	SECTION("malformed JSON")

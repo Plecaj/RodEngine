@@ -10,7 +10,7 @@
 #include <fstream>
 #include <vector>
 
-TEST_CASE("Shader cache reads artifacts across instances", "[renderer][shader-cache]")
+TEST_CASE("Shader cache reads artifacts across instances", "[integration][renderer][shader-cache]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const auto cacheDirectory = directory.GetPath() / "cache";
@@ -26,7 +26,7 @@ TEST_CASE("Shader cache reads artifacts across instances", "[renderer][shader-ca
 	REQUIRE(cache.Load(42) == expected);
 }
 
-TEST_CASE("Shader cache misses an absent artifact", "[renderer][shader-cache]")
+TEST_CASE("Shader cache misses an absent artifact", "[integration][renderer][shader-cache]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const Rod::ShaderCache cache(directory.GetPath());
@@ -34,7 +34,7 @@ TEST_CASE("Shader cache misses an absent artifact", "[renderer][shader-cache]")
 	REQUIRE_FALSE(cache.Load(42));
 }
 
-TEST_CASE("Shader cache can replace a corrupt artifact", "[renderer][shader-cache]")
+TEST_CASE("Shader cache can replace a corrupt artifact", "[integration][renderer][shader-cache]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const auto cacheDirectory = directory.GetPath() / "cache";

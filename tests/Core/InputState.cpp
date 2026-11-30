@@ -8,7 +8,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("Input keeps the final state of ordered key events", "[core][input]")
+TEST_CASE("Input keeps the final state of ordered key events", "[unit][core][input]")
 {
 	Rod::InputState input;
 	const Rod::KeyChanged press{.Key = Rod::Key::S, .Action = Rod::KeyAction::Press, .Mods = {}};
@@ -28,7 +28,7 @@ TEST_CASE("Input keeps the final state of ordered key events", "[core][input]")
 	REQUIRE(input.IsKeyDown(Rod::Key::S) == expectedDown);
 }
 
-TEST_CASE("Input retains held buttons across frames", "[core][input]")
+TEST_CASE("Input retains held buttons across frames", "[unit][core][input]")
 {
 	Rod::InputState input;
 	const std::array<Rod::Event, 2> presses{
@@ -43,7 +43,7 @@ TEST_CASE("Input retains held buttons across frames", "[core][input]")
 	REQUIRE(input.IsMouseDown(Rod::Mouse::ButtonLeft));
 }
 
-TEST_CASE("Input clears held buttons on focus loss", "[core][input]")
+TEST_CASE("Input clears held buttons on focus loss", "[unit][core][input]")
 {
 	Rod::InputState input;
 	const std::array<Rod::Event, 2> presses{
@@ -59,7 +59,7 @@ TEST_CASE("Input clears held buttons on focus loss", "[core][input]")
 	REQUIRE_FALSE(input.IsMouseDown(Rod::Mouse::ButtonLeft));
 }
 
-TEST_CASE("Key repeats do not restore a hold cleared by focus loss", "[core][input]")
+TEST_CASE("Key repeats do not restore a hold cleared by focus loss", "[unit][core][input]")
 {
 	Rod::InputState input;
 	const std::array<Rod::Event, 1> press{
@@ -78,7 +78,7 @@ TEST_CASE("Key repeats do not restore a hold cleared by focus loss", "[core][inp
 	REQUIRE_FALSE(input.IsKeyDown(Rod::Key::W));
 }
 
-TEST_CASE("Input measures cursor delta from the previous position", "[core][input]")
+TEST_CASE("Input measures cursor delta from the previous position", "[unit][core][input]")
 {
 	Rod::InputState input({1.0f, 2.0f});
 
@@ -87,7 +87,7 @@ TEST_CASE("Input measures cursor delta from the previous position", "[core][inpu
 	REQUIRE(input.GetCursorDelta() == glm::vec2(2.0f, 2.0f));
 }
 
-TEST_CASE("Input suppresses cursor delta on focus changes", "[core][input]")
+TEST_CASE("Input suppresses cursor delta on focus changes", "[unit][core][input]")
 {
 	Rod::InputState input({3.0f, 4.0f});
 	const std::array<Rod::Event, 1> focusLost{Rod::FocusChanged{false}};

@@ -45,7 +45,7 @@ namespace {
 TEST_CASE_METHOD(
     Rod::Tests::OpenGLFixture,
     "Sprite batch preserves the texture and picking ID across a flush",
-    "[renderer][opengl]")
+    "[integration][renderer][renderer-2d][opengl]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const Rod::RenderDevice device;
@@ -82,7 +82,7 @@ TEST_CASE_METHOD(
 TEST_CASE_METHOD(
     Rod::Tests::OpenGLFixture,
     "Textured and untextured sprites render together in one batch",
-    "[renderer][opengl]")
+    "[integration][renderer][renderer-2d][opengl]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const Rod::RenderDevice device;
@@ -125,7 +125,10 @@ TEST_CASE_METHOD(
 	REQUIRE(glGetError() == GL_NO_ERROR);
 }
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Sprite batches reset between frames", "[renderer][opengl]")
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Sprite batches reset between frames",
+    "[integration][renderer][renderer-2d][opengl]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const Rod::RenderDevice device;

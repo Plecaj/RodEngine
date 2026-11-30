@@ -18,7 +18,7 @@
 TEST_CASE_METHOD(
     Rod::Tests::OpenGLFixture,
     "Scene rendering draws a lit mesh and a sprite through the primary camera",
-    "[renderer][opengl]")
+    "[integration][renderer][scene-renderer][opengl]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const Rod::RenderDevice device;

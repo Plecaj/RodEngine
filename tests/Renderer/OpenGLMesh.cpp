@@ -9,7 +9,10 @@
 #include <catch2/generators/catch_generators.hpp>
 #include <glad/glad.h>
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes upload vertex positions and normals", "[renderer][opengl]")
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Meshes upload vertex positions and normals",
+    "[integration][renderer][mesh][opengl]")
 {
 	const auto [filename, normalZ] =
 	    GENERATE(table<const char*, float>({{"triangle.glb", 1.0f}, {"triangle-bare.glb", 0.0f}}));
@@ -30,7 +33,7 @@ TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes upload vertex positions and 
 	REQUIRE(glGetError() == GL_NO_ERROR);
 }
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes upload triangle indices", "[renderer][opengl]")
+TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes upload triangle indices", "[integration][renderer][mesh][opengl]")
 {
 	const auto* filename = GENERATE("triangle.glb", "triangle-bare.glb");
 	CAPTURE(filename);
@@ -53,7 +56,7 @@ TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes upload triangle indices", "[
 	REQUIRE(glGetError() == GL_NO_ERROR);
 }
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes load a glTF material", "[renderer][opengl]")
+TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes load a glTF material", "[integration][renderer][mesh][opengl]")
 {
 	const Rod::RenderDevice device;
 	const Rod::Mesh mesh(device, AssetPath("triangle.glb").string());
@@ -65,7 +68,10 @@ TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes load a glTF material", "[ren
 	REQUIRE(material.GetMetallic() == 0.25f);
 }
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes without materials use defaults", "[renderer][opengl]")
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Meshes without materials use defaults",
+    "[integration][renderer][mesh][opengl]")
 {
 	const Rod::RenderDevice device;
 	const Rod::Mesh mesh(device, AssetPath("triangle-bare.glb").string());
@@ -78,7 +84,10 @@ TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes without materials use defaul
 	REQUIRE(material.GetMetallic() == defaults.GetMetallic());
 }
 
-TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Vertex arrays can have no index buffer", "[renderer][opengl]")
+TEST_CASE_METHOD(
+    Rod::Tests::OpenGLFixture,
+    "Vertex arrays can have no index buffer",
+    "[integration][renderer][vertex-array][opengl]")
 {
 	const auto vertexArray = Rod::RenderDevice{}.CreateVertexArray();
 	REQUIRE_FALSE(vertexArray->GetIndexBuffer().has_value());

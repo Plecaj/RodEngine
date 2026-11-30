@@ -10,7 +10,7 @@
 #include <fstream>
 #include <stdexcept>
 
-TEST_CASE("Mesh construction rejects missing or corrupt files", "[renderer][loading]")
+TEST_CASE("Mesh construction rejects missing or corrupt files", "[integration][renderer][mesh]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const auto filepath = (directory.GetPath() / "mesh.glb").string();

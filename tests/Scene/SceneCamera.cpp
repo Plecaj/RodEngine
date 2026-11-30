@@ -25,7 +25,7 @@ namespace {
 	}
 }
 
-TEST_CASE("Scene camera recalculates its orthographic projection on resize", "[scene][camera]")
+TEST_CASE("Scene camera recalculates its orthographic projection on resize", "[unit][scene][camera]")
 {
 	Rod::SceneCamera camera;
 	camera.SetOrthographic(12.0f, -2.0f, 4.0f);
@@ -35,7 +35,7 @@ TEST_CASE("Scene camera recalculates its orthographic projection on resize", "[s
 	RequireProjectionNear(camera.GetProjection(), glm::ortho(-12.0f, 12.0f, -6.0f, 6.0f, -2.0f, 4.0f));
 }
 
-TEST_CASE("Scene camera recalculates its perspective projection on resize", "[scene][camera]")
+TEST_CASE("Scene camera recalculates its perspective projection on resize", "[unit][scene][camera]")
 {
 	constexpr float fov = glm::radians(60.0f);
 	Rod::SceneCamera camera;
@@ -47,7 +47,7 @@ TEST_CASE("Scene camera recalculates its perspective projection on resize", "[sc
 	RequireProjectionNear(camera.GetProjection(), glm::perspective(fov, 1.0f, 0.1f, 500.0f));
 }
 
-TEST_CASE("Scene camera switches to perspective using the current aspect ratio", "[scene][camera]")
+TEST_CASE("Scene camera switches to perspective using the current aspect ratio", "[unit][scene][camera]")
 {
 	constexpr float fov = glm::radians(60.0f);
 	Rod::SceneCamera camera;
@@ -59,7 +59,7 @@ TEST_CASE("Scene camera switches to perspective using the current aspect ratio",
 	RequireProjectionNear(camera.GetProjection(), glm::perspective(fov, 2.0f, 0.1f, 500.0f));
 }
 
-TEST_CASE("Scene camera ignores zero-sized viewport dimensions", "[scene][camera]")
+TEST_CASE("Scene camera ignores zero-sized viewport dimensions", "[unit][scene][camera]")
 {
 	Rod::SceneCamera camera;
 	camera.SetViewportSize(800, 400);
@@ -75,7 +75,7 @@ TEST_CASE("Scene camera ignores zero-sized viewport dimensions", "[scene][camera
 	RequireProjectionNear(camera.GetProjection(), projection);
 }
 
-TEST_CASE("Scene resize preserves fixed-aspect camera projection", "[scene][camera]")
+TEST_CASE("Scene resize preserves fixed-aspect camera projection", "[integration][scene][camera]")
 {
 	Rod::Scene scene;
 	scene.ResizeViewport(800, 400);
@@ -89,7 +89,7 @@ TEST_CASE("Scene resize preserves fixed-aspect camera projection", "[scene][came
 	RequireProjectionNear(fixed.Camera.GetProjection(), fixedProjection);
 }
 
-TEST_CASE("Scene resize updates a resizable camera's projection", "[scene][camera]")
+TEST_CASE("Scene resize updates a resizable camera's projection", "[integration][scene][camera]")
 {
 	Rod::Scene scene;
 	scene.ResizeViewport(800, 400);

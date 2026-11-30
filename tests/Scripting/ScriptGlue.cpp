@@ -40,7 +40,7 @@ namespace {
 	};
 }
 
-TEST_CASE("Native entity creation adds an entity to the scene", "[scripting]")
+TEST_CASE("Native entity creation adds an entity to the scene", "[integration][scripting][interop]")
 {
 	using CreateEntityFn = uint64_t(RD_CDECL*)(const char*);
 	Rod::Scene scene;
@@ -52,7 +52,7 @@ TEST_CASE("Native entity creation adds an entity to the scene", "[scripting]")
 	REQUIRE(scene.FindEntityByUUID(Rod::UUID{id}));
 }
 
-TEST_CASE("Native entity renaming updates the entity name", "[scripting]")
+TEST_CASE("Native entity renaming updates the entity name", "[integration][scripting][interop]")
 {
 	using SetNameFn = void(RD_CDECL*)(uint64_t, const char*);
 	Rod::Scene scene;
@@ -65,7 +65,7 @@ TEST_CASE("Native entity renaming updates the entity name", "[scripting]")
 	REQUIRE(entity.GetName() == "Renamed");
 }
 
-TEST_CASE("Native component addition attaches a camera to the entity", "[scripting]")
+TEST_CASE("Native component addition attaches a camera to the entity", "[integration][scripting][interop]")
 {
 	using AddComponentFn = void(RD_CDECL*)(uint64_t, int32_t);
 	Rod::Scene scene;
@@ -78,7 +78,7 @@ TEST_CASE("Native component addition attaches a camera to the entity", "[scripti
 	REQUIRE(entity.HasComponent<Rod::CameraComponent>());
 }
 
-TEST_CASE("Native component lookup reports whether the entity has a camera", "[scripting]")
+TEST_CASE("Native component lookup reports whether the entity has a camera", "[integration][scripting][interop]")
 {
 	using HasComponentFn = bool(RD_CDECL*)(uint64_t, int32_t);
 	Rod::Scene scene;
@@ -91,7 +91,7 @@ TEST_CASE("Native component lookup reports whether the entity has a camera", "[s
 	REQUIRE(hasComponent(1002, 3));
 }
 
-TEST_CASE("Native primary camera query returns the camera flag", "[scripting]")
+TEST_CASE("Native primary camera query returns the camera flag", "[integration][scripting][interop]")
 {
 	using GetPrimaryFn = bool(RD_CDECL*)(uint64_t);
 	Rod::Scene scene;
@@ -110,7 +110,7 @@ TEST_CASE("Native primary camera query returns the camera flag", "[scripting]")
 	REQUIRE(getPrimary(1001) == camera.Primary);
 }
 
-TEST_CASE("Native camera calls clear the primary flag", "[scripting]")
+TEST_CASE("Native camera calls clear the primary flag", "[integration][scripting][interop]")
 {
 	using SetPrimaryFn = void(RD_CDECL*)(uint64_t, bool);
 	Rod::Scene scene;

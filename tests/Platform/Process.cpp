@@ -11,28 +11,28 @@
 #include <iterator>
 #include <thread>
 
-TEST_CASE("Windows process runner reports child output and exit status", "[process]")
+TEST_CASE("Windows process runner reports child output and exit status", "[integration][platform][process][windows]")
 {
 	const auto result = Rod::Process::Run({"where.exe", "cmd.exe"});
 	REQUIRE(result.ExitCode == 0);
 	REQUIRE(result.Output.contains("cmd.exe"));
 }
 
-TEST_CASE("Windows process runner reports launch failures", "[process]")
+TEST_CASE("Windows process runner reports launch failures", "[integration][platform][process][windows]")
 {
 	const auto result = Rod::Process::Run({"RodEngine-missing-test-executable.exe"});
 	REQUIRE(result.ExitCode == -1);
 	REQUIRE(result.Output.starts_with("Failed to start process: "));
 }
 
-TEST_CASE("Windows process starter reports launch failures", "[process]")
+TEST_CASE("Windows process starter reports launch failures", "[integration][platform][process][windows]")
 {
 	const auto result = Rod::Process::Start({"RodEngine-missing-test-executable.exe"});
 	REQUIRE(result.ExitCode == -1);
 	REQUIRE(result.Output.starts_with("Failed to start process: "));
 }
 
-TEST_CASE("Windows process starter rejects an empty command", "[process]")
+TEST_CASE("Windows process starter rejects an empty command", "[unit][platform][process][windows]")
 {
 	REQUIRE(Rod::Process::Start({}).ExitCode == -1);
 }
@@ -47,7 +47,7 @@ namespace {
 	}
 }
 
-TEST_CASE("Windows process starter returns before the child exits", "[process]")
+TEST_CASE("Windows process starter returns before the child exits", "[integration][platform][process][windows]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const auto output = directory.GetPath() / "arguments.bin";
@@ -62,7 +62,7 @@ TEST_CASE("Windows process starter returns before the child exits", "[process]")
 	RequireChildOutput(output);
 }
 
-TEST_CASE("Windows process starter preserves project arguments", "[process]")
+TEST_CASE("Windows process starter preserves project arguments", "[integration][platform][process][windows]")
 {
 	const Rod::Tests::TemporaryDirectory directory;
 	const auto output = directory.GetPath() / "arguments.bin";

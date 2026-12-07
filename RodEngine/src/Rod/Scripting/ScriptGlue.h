@@ -5,7 +5,6 @@
 #include <glm/glm.hpp>
 
 #include <cstdint>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -13,6 +12,7 @@ namespace Rod {
 	class Scene;
 	class Entity;
 	class InputState;
+	class RenderDevice;
 
 	struct NativeCall
 	{
@@ -23,9 +23,8 @@ namespace Rod {
 	class ScriptGlue
 	{
 	public:
-		static void SetSceneContext(std::optional<Scene&> scene) noexcept;
-		static void SetInputContext(std::optional<const InputState&> input) noexcept;
-		[[nodiscard]] static auto GetSceneContext() noexcept -> std::optional<Scene&> { return s_SceneContext; }
+		ScriptGlue(const InputState& input, const RenderDevice& device) noexcept : m_Input(input), m_Device(device) {}
+		void SetScene(Scene* scene) noexcept { m_Scene = scene; }
 		[[nodiscard]] static auto GetNativeCalls() -> std::vector<NativeCall>;
 
 	private:
@@ -42,68 +41,71 @@ namespace Rod {
 		[[nodiscard]] static auto ToGLM(ScriptVec4 value) -> glm::vec4;
 		[[nodiscard]] static auto ToScript(const glm::vec3& value) noexcept -> ScriptVec3;
 		[[nodiscard]] static auto ToScript(const glm::vec4& value) noexcept -> ScriptVec4;
-		static void RD_CDECL LogMessage(int32_t level, const char* message);
-		static auto RD_CDECL InputIsKeyPressed(int32_t keycode) -> bool;
-		static auto RD_CDECL InputIsMouseButtonPressed(int32_t button) -> bool;
-		static auto RD_CDECL InputGetMousePosition() -> ScriptVec2;
-		static auto RD_CDECL EntityCreate(const char* name) -> uint64_t;
-		static void RD_CDECL EntityDestroy(uint64_t entityID);
-		static auto RD_CDECL EntityFindByName(const char* name) -> uint64_t;
-		static auto RD_CDECL EntityGetName(uint64_t entityID) -> void*;
-		static void RD_CDECL EntitySetName(uint64_t entityID, const char* name);
-		static auto RD_CDECL EntityHasComponent(uint64_t entityID, int32_t componentType) -> bool;
-		static void RD_CDECL EntityAddComponent(uint64_t entityID, int32_t componentType);
-		static void RD_CDECL EntityRemoveComponent(uint64_t entityID, int32_t componentType);
-		static auto RD_CDECL CameraGetPrimary(uint64_t entityID) -> bool;
-		static void RD_CDECL CameraSetPrimary(uint64_t entityID, bool value);
-		static auto RD_CDECL CameraGetFixedAspectRatio(uint64_t entityID) -> bool;
-		static void RD_CDECL CameraSetFixedAspectRatio(uint64_t entityID, bool value);
-		static auto RD_CDECL CameraGetProjectionType(uint64_t entityID) -> int32_t;
-		static void RD_CDECL CameraSetProjectionType(uint64_t entityID, int32_t value);
-		static auto RD_CDECL CameraGetPerspectiveVerticalFOV(uint64_t entityID) -> float;
-		static void RD_CDECL CameraSetPerspectiveVerticalFOV(uint64_t entityID, float value);
-		static auto RD_CDECL CameraGetPerspectiveNearClip(uint64_t entityID) -> float;
-		static void RD_CDECL CameraSetPerspectiveNearClip(uint64_t entityID, float value);
-		static auto RD_CDECL CameraGetPerspectiveFarClip(uint64_t entityID) -> float;
-		static void RD_CDECL CameraSetPerspectiveFarClip(uint64_t entityID, float value);
-		static auto RD_CDECL CameraGetOrthographicSize(uint64_t entityID) -> float;
-		static void RD_CDECL CameraSetOrthographicSize(uint64_t entityID, float value);
-		static auto RD_CDECL CameraGetOrthographicNearClip(uint64_t entityID) -> float;
-		static void RD_CDECL CameraSetOrthographicNearClip(uint64_t entityID, float value);
-		static auto RD_CDECL CameraGetOrthographicFarClip(uint64_t entityID) -> float;
-		static void RD_CDECL CameraSetOrthographicFarClip(uint64_t entityID, float value);
-		static auto RD_CDECL TransformGetTranslation(uint64_t entityID) -> ScriptVec3;
-		static void RD_CDECL TransformSetTranslation(uint64_t entityID, ScriptVec3 value);
-		static auto RD_CDECL TransformGetRotation(uint64_t entityID) -> ScriptVec3;
-		static void RD_CDECL TransformSetRotation(uint64_t entityID, ScriptVec3 value);
-		static auto RD_CDECL TransformGetScale(uint64_t entityID) -> ScriptVec3;
-		static void RD_CDECL TransformSetScale(uint64_t entityID, ScriptVec3 value);
-		static auto RD_CDECL SpriteRendererGetColor(uint64_t entityID) -> ScriptVec4;
-		static void RD_CDECL SpriteRendererSetColor(uint64_t entityID, ScriptVec4 value);
-		static auto RD_CDECL SpriteRendererGetTilingFactor(uint64_t entityID) -> float;
-		static void RD_CDECL SpriteRendererSetTilingFactor(uint64_t entityID, float value);
-		static auto RD_CDECL SpriteRendererGetTexturePath(uint64_t entityID) -> void*;
-		static void RD_CDECL SpriteRendererSetTexturePath(uint64_t entityID, const char* path);
-		static auto RD_CDECL MeshGetPath(uint64_t entityID) -> void*;
-		static void RD_CDECL MeshSetPath(uint64_t entityID, const char* path);
-		static auto RD_CDECL MeshGetAlbedo(uint64_t entityID) -> ScriptVec4;
-		static void RD_CDECL MeshSetAlbedo(uint64_t entityID, ScriptVec4 value);
-		static auto RD_CDECL MeshGetEmissive(uint64_t entityID) -> ScriptVec3;
-		static void RD_CDECL MeshSetEmissive(uint64_t entityID, ScriptVec3 value);
-		static auto RD_CDECL MeshGetRoughness(uint64_t entityID) -> float;
-		static void RD_CDECL MeshSetRoughness(uint64_t entityID, float value);
-		static auto RD_CDECL MeshGetMetallic(uint64_t entityID) -> float;
-		static void RD_CDECL MeshSetMetallic(uint64_t entityID, float value);
-		static auto RD_CDECL DirectionalLightGetDirection(uint64_t entityID) -> ScriptVec3;
-		static void RD_CDECL DirectionalLightSetDirection(uint64_t entityID, ScriptVec3 value);
-		static auto RD_CDECL DirectionalLightGetColor(uint64_t entityID) -> ScriptVec3;
-		static void RD_CDECL DirectionalLightSetColor(uint64_t entityID, ScriptVec3 value);
-		static auto RD_CDECL DirectionalLightGetIntensity(uint64_t entityID) -> float;
-		static void RD_CDECL DirectionalLightSetIntensity(uint64_t entityID, float value);
-		static auto RD_CDECL ScriptGetClassName(uint64_t entityID) -> void*;
-		static void RD_CDECL ScriptSetClassName(uint64_t entityID, const char* className);
+		void LogMessage(int32_t level, const char* message);
+		auto InputIsKeyPressed(int32_t keycode) -> bool;
+		auto InputIsMouseButtonPressed(int32_t button) -> bool;
+		auto InputGetMousePosition() -> ScriptVec2;
+		auto EntityCreate(const char* name) -> uint64_t;
+		void EntityDestroy(uint64_t entityID);
+		auto EntityFindByName(const char* name) -> uint64_t;
+		auto EntityGetName(uint64_t entityID) -> void*;
+		void EntitySetName(uint64_t entityID, const char* name);
+		auto EntityHasComponent(uint64_t entityID, int32_t componentType) -> bool;
+		void EntityAddComponent(uint64_t entityID, int32_t componentType);
+		void EntityRemoveComponent(uint64_t entityID, int32_t componentType);
+		auto CameraGetPrimary(uint64_t entityID) -> bool;
+		void CameraSetPrimary(uint64_t entityID, bool value);
+		auto CameraGetFixedAspectRatio(uint64_t entityID) -> bool;
+		void CameraSetFixedAspectRatio(uint64_t entityID, bool value);
+		auto CameraGetProjectionType(uint64_t entityID) -> int32_t;
+		void CameraSetProjectionType(uint64_t entityID, int32_t value);
+		auto CameraGetPerspectiveVerticalFOV(uint64_t entityID) -> float;
+		void CameraSetPerspectiveVerticalFOV(uint64_t entityID, float value);
+		auto CameraGetPerspectiveNearClip(uint64_t entityID) -> float;
+		void CameraSetPerspectiveNearClip(uint64_t entityID, float value);
+		auto CameraGetPerspectiveFarClip(uint64_t entityID) -> float;
+		void CameraSetPerspectiveFarClip(uint64_t entityID, float value);
+		auto CameraGetOrthographicSize(uint64_t entityID) -> float;
+		void CameraSetOrthographicSize(uint64_t entityID, float value);
+		auto CameraGetOrthographicNearClip(uint64_t entityID) -> float;
+		void CameraSetOrthographicNearClip(uint64_t entityID, float value);
+		auto CameraGetOrthographicFarClip(uint64_t entityID) -> float;
+		void CameraSetOrthographicFarClip(uint64_t entityID, float value);
+		auto TransformGetTranslation(uint64_t entityID) -> ScriptVec3;
+		void TransformSetTranslation(uint64_t entityID, ScriptVec3 value);
+		auto TransformGetRotation(uint64_t entityID) -> ScriptVec3;
+		void TransformSetRotation(uint64_t entityID, ScriptVec3 value);
+		auto TransformGetScale(uint64_t entityID) -> ScriptVec3;
+		void TransformSetScale(uint64_t entityID, ScriptVec3 value);
+		auto SpriteRendererGetColor(uint64_t entityID) -> ScriptVec4;
+		void SpriteRendererSetColor(uint64_t entityID, ScriptVec4 value);
+		auto SpriteRendererGetTilingFactor(uint64_t entityID) -> float;
+		void SpriteRendererSetTilingFactor(uint64_t entityID, float value);
+		auto SpriteRendererGetTexturePath(uint64_t entityID) -> void*;
+		void SpriteRendererSetTexturePath(uint64_t entityID, const char* path);
+		auto MeshGetPath(uint64_t entityID) -> void*;
+		void MeshSetPath(uint64_t entityID, const char* path);
+		auto MeshGetAlbedo(uint64_t entityID) -> ScriptVec4;
+		void MeshSetAlbedo(uint64_t entityID, ScriptVec4 value);
+		auto MeshGetEmissive(uint64_t entityID) -> ScriptVec3;
+		void MeshSetEmissive(uint64_t entityID, ScriptVec3 value);
+		auto MeshGetRoughness(uint64_t entityID) -> float;
+		void MeshSetRoughness(uint64_t entityID, float value);
+		auto MeshGetMetallic(uint64_t entityID) -> float;
+		void MeshSetMetallic(uint64_t entityID, float value);
+		auto DirectionalLightGetDirection(uint64_t entityID) -> ScriptVec3;
+		void DirectionalLightSetDirection(uint64_t entityID, ScriptVec3 value);
+		auto DirectionalLightGetColor(uint64_t entityID) -> ScriptVec3;
+		void DirectionalLightSetColor(uint64_t entityID, ScriptVec3 value);
+		auto DirectionalLightGetIntensity(uint64_t entityID) -> float;
+		void DirectionalLightSetIntensity(uint64_t entityID, float value);
+		auto ScriptGetClassName(uint64_t entityID) -> void*;
+		void ScriptSetClassName(uint64_t entityID, const char* className);
 
-		static std::optional<Scene&> s_SceneContext;
-		static std::optional<const InputState&> s_InputContext;
+		[[nodiscard]] auto GetEntity(uint64_t entityID) const -> Entity;
+
+		const InputState& m_Input;
+		const RenderDevice& m_Device;
+		Scene* m_Scene = nullptr;
 	};
 }

@@ -1,5 +1,4 @@
 InheritParentConfig: true
-# Catch2 combines ResultDisposition flags without naming each possible value.
 Checks: >-
   -cppcoreguidelines-avoid-magic-numbers,
   -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,

@@ -12,55 +12,55 @@ public sealed class CameraComponent : Component
 {
     public bool Primary
     {
-        get => NativeApi.CameraGetPrimary(Entity.ID);
-        set => NativeApi.CameraSetPrimary(Entity.ID, value);
+        get => NativeApi.Current.CameraGetPrimary(Entity.ID);
+        set => NativeApi.Current.CameraSetPrimary(Entity.ID, value);
     }
 
     public bool FixedAspectRatio
     {
-        get => NativeApi.CameraGetFixedAspectRatio(Entity.ID);
-        set => NativeApi.CameraSetFixedAspectRatio(Entity.ID, value);
+        get => NativeApi.Current.CameraGetFixedAspectRatio(Entity.ID);
+        set => NativeApi.Current.CameraSetFixedAspectRatio(Entity.ID, value);
     }
 
     public CameraProjectionType ProjectionType
     {
-        get => (CameraProjectionType)NativeApi.CameraGetProjectionType(Entity.ID);
-        set => NativeApi.CameraSetProjectionType(Entity.ID, (int)value);
+        get => (CameraProjectionType)NativeApi.Current.CameraGetProjectionType(Entity.ID);
+        set => NativeApi.Current.CameraSetProjectionType(Entity.ID, (int)value);
     }
 
     public float PerspectiveVerticalFOV
     {
-        get => NativeApi.CameraGetPerspectiveVerticalFOV(Entity.ID);
-        set => NativeApi.CameraSetPerspectiveVerticalFOV(Entity.ID, value);
+        get => NativeApi.Current.CameraGetPerspectiveVerticalFOV(Entity.ID);
+        set => NativeApi.Current.CameraSetPerspectiveVerticalFOV(Entity.ID, value);
     }
 
     public float PerspectiveNearClip
     {
-        get => NativeApi.CameraGetPerspectiveNearClip(Entity.ID);
-        set => NativeApi.CameraSetPerspectiveNearClip(Entity.ID, value);
+        get => NativeApi.Current.CameraGetPerspectiveNearClip(Entity.ID);
+        set => NativeApi.Current.CameraSetPerspectiveNearClip(Entity.ID, value);
     }
 
     public float PerspectiveFarClip
     {
-        get => NativeApi.CameraGetPerspectiveFarClip(Entity.ID);
-        set => NativeApi.CameraSetPerspectiveFarClip(Entity.ID, value);
+        get => NativeApi.Current.CameraGetPerspectiveFarClip(Entity.ID);
+        set => NativeApi.Current.CameraSetPerspectiveFarClip(Entity.ID, value);
     }
 
     public float OrthographicSize
     {
-        get => NativeApi.CameraGetOrthographicSize(Entity.ID);
-        set => NativeApi.CameraSetOrthographicSize(Entity.ID, value);
+        get => NativeApi.Current.CameraGetOrthographicSize(Entity.ID);
+        set => NativeApi.Current.CameraSetOrthographicSize(Entity.ID, value);
     }
 
     public float OrthographicNearClip
     {
-        get => NativeApi.CameraGetOrthographicNearClip(Entity.ID);
-        set => NativeApi.CameraSetOrthographicNearClip(Entity.ID, value);
+        get => NativeApi.Current.CameraGetOrthographicNearClip(Entity.ID);
+        set => NativeApi.Current.CameraSetOrthographicNearClip(Entity.ID, value);
     }
 
     public float OrthographicFarClip
     {
-        get => NativeApi.CameraGetOrthographicFarClip(Entity.ID);
-        set => NativeApi.CameraSetOrthographicFarClip(Entity.ID, value);
+        get => NativeApi.Current.CameraGetOrthographicFarClip(Entity.ID);
+        set => NativeApi.Current.CameraSetOrthographicFarClip(Entity.ID, value);
     }
 }

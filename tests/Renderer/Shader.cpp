@@ -12,11 +12,11 @@
 #include <chrono>
 
 namespace {
-	constexpr auto s_ShaderFiles = std::to_array({"Texture.glsl", "3D.glsl", "Shadow.glsl"});
+	constexpr auto g_ShaderFiles = std::to_array({"Texture.glsl", "3D.glsl", "Shadow.glsl"});
 
 	void RequireLinkedShaders(const Rod::ShaderLoader& loader)
 	{
-		for (const auto* filename : s_ShaderFiles)
+		for (const auto* filename : g_ShaderFiles)
 		{
 			CAPTURE(filename);
 			const auto shader = loader.Load(filename);
@@ -52,7 +52,7 @@ TEST_CASE_METHOD(
 	const auto cacheDirectory = directory.GetPath() / "cache";
 	{
 		const Rod::ShaderLoader loader(ROD_TEST_SHADER_DIRECTORY, cacheDirectory);
-		for (const auto* filename : s_ShaderFiles)
+		for (const auto* filename : g_ShaderFiles)
 			static_cast<void>(loader.Load(filename));
 	}
 

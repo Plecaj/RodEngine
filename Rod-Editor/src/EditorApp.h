@@ -6,6 +6,7 @@
 #include "EditorLayout.h"
 #include "EditorSceneManager.h"
 #include "EditorViewport.h"
+#include "Rod/Scripting/ScriptEngine.h"
 
 namespace Rod {
 
@@ -19,7 +20,7 @@ namespace Rod {
 	{
 	public:
 		EditorApp(const Project& project, DesktopHost& host, const RenderDevice& device, SceneRenderer& renderer);
-		~EditorApp();
+		~EditorApp() = default;
 		EditorApp(const EditorApp&) = delete;
 		auto operator=(const EditorApp&) -> EditorApp& = delete;
 		EditorApp(EditorApp&&) = delete;
@@ -30,6 +31,7 @@ namespace Rod {
 	private:
 		void HandleInput(const Frame& frame);
 
+		ScriptEngine m_Scripts;
 		EditorSceneManager m_Scenes;
 		EditorInteractionState m_Interaction;
 		EditorViewport m_Viewport;

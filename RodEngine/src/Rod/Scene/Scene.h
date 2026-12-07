@@ -14,6 +14,7 @@
 namespace Rod {
 
 	class Entity;
+	class ScriptEngine;
 	struct CameraComponent;
 	struct IDComponent;
 	struct TagComponent;
@@ -107,6 +108,7 @@ namespace Rod {
 		uint32_t m_ViewportWidth = 0, m_ViewportHeight = 0;
 
 		friend class Entity;
+		friend class ScriptEngine;
 	};
 
 }

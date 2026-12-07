@@ -9,6 +9,10 @@ if(TARGET Rod::DotnetHost)
         ScriptEngine.cpp
         ScriptGlue.cpp
         ScriptGlue.h
+        ScriptHost.cpp
+        ScriptHost.h
+        ScriptHotReloader.cpp
+        ScriptHotReloader.h
         ScriptInterop.h
         ScriptRuntime.cpp
         ScriptRuntime.h

@@ -35,11 +35,20 @@ add_dependencies(RodEngineTests RodTestLibrary)
 target_compile_definitions(RodEngineTests PRIVATE ROD_TEST_LIBRARY_PATH="$<TARGET_FILE:RodTestLibrary>")
 
 if(TARGET Rod::DotnetHost)
+    set(script_fixture_dir "${CMAKE_CURRENT_BINARY_DIR}/script-fixtures")
+    configure_file(Scripting/Fixtures/ScriptFixtures.csproj.in "${script_fixture_dir}/ScriptFixtures.csproj" @ONLY)
+    configure_file(Scripting/Fixtures/ScriptFixtures.cs "${script_fixture_dir}/ScriptFixtures.cs" COPYONLY)
+    add_custom_target(RodTestScripts-Build
+        COMMAND "${DOTNET_EXE}" build "${script_fixture_dir}/ScriptFixtures.csproj" --nologo
+        VERBATIM
+    )
+    add_dependencies(RodTestScripts-Build RodScriptCore-Build)
+
     target_sources(RodEngineTests PRIVATE Scripting/ScriptGlue.cpp Scripting/ScriptRuntime.cpp)
-    add_dependencies(RodEngineTests RodGameScripts-Build)
+    add_dependencies(RodEngineTests RodTestScripts-Build)
     target_compile_definitions(RodEngineTests PRIVATE
         ROD_TEST_CORE_ASSEMBLY_PATH="${ROD_SCRIPT_CORE_OUTPUT_DIR}/Rod.ScriptCore.dll"
-        ROD_TEST_GAME_ASSEMBLY_PATH="${PROJECT_SOURCE_DIR}/Samples/Assets/Scripts/bin/Debug/net9.0/RodGame.dll"
+        ROD_TEST_SCRIPT_PROJECT_PATH="${script_fixture_dir}/ScriptFixtures.csproj"
     )
 endif()
 

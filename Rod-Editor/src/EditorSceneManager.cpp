@@ -12,9 +12,11 @@ namespace Rod {
 	EditorSceneManager::EditorSceneManager(
 	    const Project& project,
 	    const RenderDevice& device,
+	    ScriptEngine& scripts,
 	    uint32_t viewportWidth,
 	    uint32_t viewportHeight)
-	    : m_Project(project), m_Device(device), m_ViewportWidth(viewportWidth), m_ViewportHeight(viewportHeight)
+	    : m_Project(project), m_Device(device), m_Scripts(scripts), m_ViewportWidth(viewportWidth),
+	      m_ViewportHeight(viewportHeight)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -75,7 +77,7 @@ namespace Rod {
 			return;
 
 		auto& runtimeScene = m_RuntimeScene.emplace(m_EditorScene);
-		ScriptEngine::OnRuntimeStart(runtimeScene);
+		m_Scripts.Start(runtimeScene);
 	}
 
 	void EditorSceneManager::Stop()
@@ -86,7 +88,7 @@ namespace Rod {
 		if (!m_RuntimeScene)
 			return;
 
-		ScriptEngine::OnRuntimeStop();
+		m_Scripts.Stop();
 		m_RuntimeScene.reset();
 	}
 

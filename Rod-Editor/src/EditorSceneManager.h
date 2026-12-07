@@ -11,6 +11,7 @@ namespace Rod {
 
 	class Project;
 	class RenderDevice;
+	class ScriptEngine;
 
 	class EditorSceneManager
 	{
@@ -18,6 +19,7 @@ namespace Rod {
 		EditorSceneManager(
 		    const Project& project,
 		    const RenderDevice& device,
+		    ScriptEngine& scripts,
 		    uint32_t viewportWidth,
 		    uint32_t viewportHeight);
 		~EditorSceneManager();
@@ -50,6 +52,7 @@ namespace Rod {
 	private:
 		const Project& m_Project;
 		const RenderDevice& m_Device;
+		ScriptEngine& m_Scripts;
 		Scene m_EditorScene;
 		std::optional<Scene> m_RuntimeScene;
 		std::filesystem::path m_ScenePath;

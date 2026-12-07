@@ -1,14 +1,13 @@
 #pragma once
 
 #include "Rod/Core/Timestep.h"
-#include "ScriptAssembly.h"
+#include "ScriptClass.h"
 
 #include <filesystem>
 #include <memory>
 #include <optional>
 #include <string>
 #include <unordered_map>
-#include <vector>
 
 namespace Rod {
 
@@ -16,7 +15,6 @@ namespace Rod {
 	class InputState;
 	class Project;
 	class RenderDevice;
-	class ScriptGlue;
 	class Scene;
 
 	class ScriptEngine
@@ -28,51 +26,30 @@ namespace Rod {
 			Runtime,
 		};
 
-		static void Init(const Project& project, const InputState& input, const RenderDevice& device, Mode mode);
-		static void Shutdown();
+		ScriptEngine(
+		    const Project& project,
+		    const InputState& input,
+		    const RenderDevice& device,
+		    Mode mode,
+		    const std::filesystem::path& coreAssembly = "RodAssets/Scripts/Core/Rod.ScriptCore.dll");
+		~ScriptEngine();
+		ScriptEngine(const ScriptEngine&) = delete;
+		auto operator=(const ScriptEngine&) -> ScriptEngine& = delete;
+		ScriptEngine(ScriptEngine&&) = delete;
+		auto operator=(ScriptEngine&&) -> ScriptEngine& = delete;
 
-		static void SetScriptProject(const std::filesystem::path& projectPath);
-		static auto BuildScripts() -> bool;
-		static auto ReloadAssembly() -> bool;
-		static void OnUpdate();
+		void Start(Scene& scene);
+		void Stop() noexcept;
+		void Update(Timestep timestep);
+		void CheckForReload();
+		void SetFieldValue(Entity entity, const std::string& fieldName);
 
-		static void OnRuntimeStart(Scene& scene);
-		static void OnRuntimeStop();
-		static void OnRuntimeUpdate(Timestep timestep);
-
-		static void OnCreateEntity(Entity entity);
-		static void OnDestroyEntity(Entity entity);
-		static void OnUpdateEntity(Entity entity, Timestep timestep);
-		static void SetRuntimeFieldValue(Entity entity, const std::string& fieldName);
-
-		[[nodiscard]] static auto IsInitialized() noexcept -> bool;
-		[[nodiscard]] static auto IsRuntimeRunning() noexcept -> bool;
-		[[nodiscard]] static auto GetScriptClasses() -> const std::unordered_map<std::string, ScriptClass>&;
-		[[nodiscard]] static auto GetScriptClass(const std::string& className) -> std::optional<ScriptClass&>;
+		[[nodiscard]] auto GetClasses() const -> const std::unordered_map<std::string, ScriptClass>&;
+		[[nodiscard]] auto FindClass(const std::string& className) const -> std::optional<const ScriptClass&>;
 
 	private:
-		friend class ScriptGlue;
-		[[nodiscard]] static auto GetRenderDevice() noexcept -> std::optional<const RenderDevice&>;
-
-		struct Configuration
-		{
-			const Project& ProjectData;
-			const InputState& Input;
-			const RenderDevice& Device;
-			Mode StartupMode;
-		};
-		struct ScriptPaths;
-		struct ScriptEngineData;
-		static std::optional<Configuration> s_Configuration;
-		static std::unique_ptr<ScriptEngineData> s_Data;
-
-		[[nodiscard]] static auto CreateAssemblyCachePath(const std::filesystem::path& assemblyPath)
-		    -> std::filesystem::path;
-		[[nodiscard]] static auto ResolveScriptPaths(const Project& project) -> ScriptPaths;
-		static auto EnsureInitialized() -> bool;
-
-		static void RefreshSourceWriteTime();
-		[[nodiscard]] static auto GetLatestSourceWriteTime() -> std::filesystem::file_time_type;
-		static void ApplyScriptFields(Entity entity);
+		struct Session;
+		std::unique_ptr<Session> m_Session;
 	};
+
 }

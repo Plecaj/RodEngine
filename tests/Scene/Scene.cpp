@@ -148,6 +148,7 @@ namespace {
 TEST_CASE("A populated scene copy compares equal to its source", "[unit][scene]")
 {
 	const auto original = CreateSceneForComparison();
+	// NOLINTNEXTLINE(performance-unnecessary-copy-initialization)
 	const Rod::Scene copy(original);
 
 	REQUIRE(original == copy);

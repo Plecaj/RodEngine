@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Rod/Scene/Scene.h"
+#include "Rod/Scripting/ScriptEngine.h"
 
 #include <glm/vec4.hpp>
 
@@ -16,7 +17,7 @@ namespace Rod {
 	{
 	public:
 		RuntimeApp(const Project& project, DesktopHost& host, const RenderDevice& device, SceneRenderer& renderer);
-		~RuntimeApp();
+		~RuntimeApp() = default;
 		RuntimeApp(const RuntimeApp&) = delete;
 		auto operator=(const RuntimeApp&) -> RuntimeApp& = delete;
 		RuntimeApp(RuntimeApp&&) = delete;
@@ -33,8 +34,8 @@ namespace Rod {
 		const RenderDevice& m_Device;
 		SceneRenderer& m_Renderer;
 		Scene m_Scene;
+		ScriptEngine m_Scripts;
 		glm::uvec2 m_Size{};
-		bool m_Running = false;
 	};
 
 }

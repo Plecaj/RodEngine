@@ -6,31 +6,31 @@ public sealed class MeshComponent : Component
 {
     public string Path
     {
-        get => NativeApi.MeshGetPath(Entity.ID);
-        set => NativeApi.MeshSetPath(Entity.ID, value);
+        get => NativeApi.Current.MeshGetPath(Entity.ID);
+        set => NativeApi.Current.MeshSetPath(Entity.ID, value);
     }
 
     public Vector4 Albedo
     {
-        get => NativeApi.MeshGetAlbedo(Entity.ID);
-        set => NativeApi.MeshSetAlbedo(Entity.ID, value);
+        get => NativeApi.Current.MeshGetAlbedo(Entity.ID);
+        set => NativeApi.Current.MeshSetAlbedo(Entity.ID, value);
     }
 
     public Vector3 Emissive
     {
-        get => NativeApi.MeshGetEmissive(Entity.ID);
-        set => NativeApi.MeshSetEmissive(Entity.ID, value);
+        get => NativeApi.Current.MeshGetEmissive(Entity.ID);
+        set => NativeApi.Current.MeshSetEmissive(Entity.ID, value);
     }
 
     public float Roughness
     {
-        get => NativeApi.MeshGetRoughness(Entity.ID);
-        set => NativeApi.MeshSetRoughness(Entity.ID, value);
+        get => NativeApi.Current.MeshGetRoughness(Entity.ID);
+        set => NativeApi.Current.MeshSetRoughness(Entity.ID, value);
     }
 
     public float Metallic
     {
-        get => NativeApi.MeshGetMetallic(Entity.ID);
-        set => NativeApi.MeshSetMetallic(Entity.ID, value);
+        get => NativeApi.Current.MeshGetMetallic(Entity.ID);
+        set => NativeApi.Current.MeshSetMetallic(Entity.ID, value);
     }
 }

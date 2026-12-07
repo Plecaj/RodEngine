@@ -10,31 +10,48 @@
 #include "Rod/Scene/Entity.h"
 #include "Rod/Scene/Scene.h"
 #include "Rod/Utils/FunctionPointerCast.h"
-#include "ScriptEngine.h"
 #include "ScriptInterop.h"
 
+#include <cstdio>
 #include <cstring>
-#include <stdexcept>
+#include <exception>
+#include <type_traits>
 
 namespace Rod {
 
 	namespace {
 
-		template <typename Function>
-		[[nodiscard]] auto MakeNativeCall(const char* name, Function function) noexcept -> NativeCall
-		{
-			return {name, FunctionPointerCast<void*>(function)};
-		}
+		template <auto Method>
+		struct NativeCallback;
 
-		[[nodiscard]] auto GetEntity(uint64_t entityID) -> Entity
+		template <typename Result, typename... Args, Result (ScriptGlue::*Method)(Args...)>
+		struct NativeCallback<Method>
 		{
-			static constexpr auto profileLocation = ::Rod::Profiling::Location();
-			[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
+			static auto RD_CDECL Invoke(void* context, Args... args) noexcept -> Result
+			{
+				try
+				{
+					return (static_cast<ScriptGlue*>(context)->*Method)(args...);
+				}
+				catch (const std::exception& error)
+				{
+					std::fputs("Script native call failed: ", stderr);
+					std::fputs(error.what(), stderr);
+					std::fputc('\n', stderr);
+				}
+				catch (...)
+				{
+					std::fputs("Script native call failed\n", stderr);
+				}
+				if constexpr (!std::is_void_v<Result>)
+					return {};
+			}
+		};
 
-			const auto scene = ScriptGlue::GetSceneContext();
-			if (!scene)
-				return {};
-			return scene->FindEntityByUUID(UUID{entityID});
+		template <auto Method>
+		[[nodiscard]] auto MakeNativeCall(const char* name) noexcept -> NativeCall
+		{
+			return {name, FunctionPointerCast<void*>(NativeCallback<Method>::Invoke)};
 		}
 
 		[[nodiscard]] auto AllocateString(const std::string& value) noexcept -> void*
@@ -62,7 +79,7 @@ namespace Rod {
 		float X, Y, Z, W;
 	};
 
-	// Component tags are shared with the managed API as 32-bit integers.
+	// component tags are shared with the managed API as 32 bit integers
 	// NOLINTNEXTLINE(performance-enum-size)
 	enum class ScriptGlue::ScriptComponentType : int32_t
 	{
@@ -76,8 +93,10 @@ namespace Rod {
 		Script,
 	};
 
-	std::optional<Scene&> ScriptGlue::s_SceneContext;
-	std::optional<const InputState&> ScriptGlue::s_InputContext;
+	auto ScriptGlue::GetEntity(uint64_t entityID) const -> Entity
+	{
+		return m_Scene ? m_Scene->FindEntityByUUID(UUID{entityID}) : Entity{};
+	}
 
 	auto ScriptGlue::ToGLM(ScriptVec3 value) -> glm::vec3
 	{
@@ -99,7 +118,8 @@ namespace Rod {
 		return {.X = value.x, .Y = value.y, .Z = value.z, .W = value.w};
 	}
 
-	void RD_CDECL ScriptGlue::LogMessage(int32_t level, const char* message)
+	// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+	void ScriptGlue::LogMessage(int32_t level, const char* message)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -124,60 +144,57 @@ namespace Rod {
 		}
 	}
 
-	auto RD_CDECL ScriptGlue::InputIsKeyPressed(int32_t keycode) -> bool
+	auto ScriptGlue::InputIsKeyPressed(int32_t keycode) -> bool
 	{
-		return s_InputContext && s_InputContext->IsKeyDown(keycode);
+		return m_Input.IsKeyDown(keycode);
 	}
 
-	auto RD_CDECL ScriptGlue::InputIsMouseButtonPressed(int32_t button) -> bool
+	auto ScriptGlue::InputIsMouseButtonPressed(int32_t button) -> bool
 	{
-		return s_InputContext && s_InputContext->IsMouseDown(button);
+		return m_Input.IsMouseDown(button);
 	}
 
-	auto RD_CDECL ScriptGlue::InputGetMousePosition() -> ScriptGlue::ScriptVec2
+	auto ScriptGlue::InputGetMousePosition() -> ScriptGlue::ScriptVec2
 	{
-		if (!s_InputContext)
-			return {};
-
-		const auto cursor = s_InputContext->GetCursor();
+		const auto cursor = m_Input.GetCursor();
 		return {.X = cursor.x, .Y = cursor.y};
 	}
 
-	auto RD_CDECL ScriptGlue::EntityCreate(const char* name) -> uint64_t
+	auto ScriptGlue::EntityCreate(const char* name) -> uint64_t
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
 
-		if (!s_SceneContext)
+		if (!m_Scene)
 			return 0;
-		const Entity entity = s_SceneContext->CreateEntity(name ? name : "");
+		const Entity entity = m_Scene->CreateEntity(name ? name : "");
 		return static_cast<uint64_t>(entity.GetUUID());
 	}
 
-	void RD_CDECL ScriptGlue::EntityDestroy(uint64_t entityID)
+	void ScriptGlue::EntityDestroy(uint64_t entityID)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
 
-		if (!s_SceneContext)
+		if (!m_Scene)
 			return;
-		auto& scene = *s_SceneContext;
+		auto& scene = *m_Scene;
 		if (const Entity entity = scene.FindEntityByUUID(UUID{entityID}))
 			scene.DestroyEntity(entity);
 	}
 
-	auto RD_CDECL ScriptGlue::EntityFindByName(const char* name) -> uint64_t
+	auto ScriptGlue::EntityFindByName(const char* name) -> uint64_t
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
 
-		if (!s_SceneContext || !name)
+		if (!m_Scene || !name)
 			return 0;
-		const Entity entity = s_SceneContext->FindEntityByName(name);
+		const Entity entity = m_Scene->FindEntityByName(name);
 		return entity ? static_cast<uint64_t>(entity.GetUUID()) : 0;
 	}
 
-	auto RD_CDECL ScriptGlue::EntityGetName(uint64_t entityID) -> void*
+	auto ScriptGlue::EntityGetName(uint64_t entityID) -> void*
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -186,7 +203,7 @@ namespace Rod {
 		return AllocateString(entity ? entity.GetName() : "");
 	}
 
-	void RD_CDECL ScriptGlue::EntitySetName(uint64_t entityID, const char* name)
+	void ScriptGlue::EntitySetName(uint64_t entityID, const char* name)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -196,7 +213,7 @@ namespace Rod {
 			entity.GetComponent<TagComponent>().Tag = name;
 	}
 
-	auto RD_CDECL ScriptGlue::EntityHasComponent(uint64_t entityID, int32_t componentType) -> bool
+	auto ScriptGlue::EntityHasComponent(uint64_t entityID, int32_t componentType) -> bool
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -227,7 +244,7 @@ namespace Rod {
 		return false;
 	}
 
-	void RD_CDECL ScriptGlue::EntityAddComponent(uint64_t entityID, int32_t componentType)
+	void ScriptGlue::EntityAddComponent(uint64_t entityID, int32_t componentType)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -266,7 +283,7 @@ namespace Rod {
 		}
 	}
 
-	void RD_CDECL ScriptGlue::EntityRemoveComponent(uint64_t entityID, int32_t componentType)
+	void ScriptGlue::EntityRemoveComponent(uint64_t entityID, int32_t componentType)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -305,7 +322,7 @@ namespace Rod {
 		}
 	}
 
-	auto RD_CDECL ScriptGlue::CameraGetPrimary(uint64_t entityID) -> bool
+	auto ScriptGlue::CameraGetPrimary(uint64_t entityID) -> bool
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -315,16 +332,16 @@ namespace Rod {
 		                                                        : false;
 	}
 
-	void RD_CDECL ScriptGlue::CameraSetPrimary(uint64_t entityID, bool value)
+	void ScriptGlue::CameraSetPrimary(uint64_t entityID, bool value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
 
-		if (s_SceneContext)
-			s_SceneContext->SetCameraPrimary(s_SceneContext->FindEntityByUUID(UUID{entityID}), value);
+		if (m_Scene)
+			m_Scene->SetCameraPrimary(m_Scene->FindEntityByUUID(UUID{entityID}), value);
 	}
 
-	auto RD_CDECL ScriptGlue::CameraGetFixedAspectRatio(uint64_t entityID) -> bool
+	auto ScriptGlue::CameraGetFixedAspectRatio(uint64_t entityID) -> bool
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -335,7 +352,7 @@ namespace Rod {
 				   : false;
 	}
 
-	void RD_CDECL ScriptGlue::CameraSetFixedAspectRatio(uint64_t entityID, bool value)
+	void ScriptGlue::CameraSetFixedAspectRatio(uint64_t entityID, bool value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -345,7 +362,7 @@ namespace Rod {
 			entity.GetComponent<CameraComponent>().FixedAspectRatio = value;
 	}
 
-	auto RD_CDECL ScriptGlue::CameraGetProjectionType(uint64_t entityID) -> int32_t
+	auto ScriptGlue::CameraGetProjectionType(uint64_t entityID) -> int32_t
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -356,7 +373,7 @@ namespace Rod {
 				   : 0;
 	}
 
-	void RD_CDECL ScriptGlue::CameraSetProjectionType(uint64_t entityID, int32_t value)
+	void ScriptGlue::CameraSetProjectionType(uint64_t entityID, int32_t value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -369,7 +386,7 @@ namespace Rod {
 		}
 	}
 
-	auto RD_CDECL ScriptGlue::CameraGetPerspectiveVerticalFOV(uint64_t entityID) -> float
+	auto ScriptGlue::CameraGetPerspectiveVerticalFOV(uint64_t entityID) -> float
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -380,7 +397,7 @@ namespace Rod {
 				   : 0.0f;
 	}
 
-	void RD_CDECL ScriptGlue::CameraSetPerspectiveVerticalFOV(uint64_t entityID, float value)
+	void ScriptGlue::CameraSetPerspectiveVerticalFOV(uint64_t entityID, float value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -390,7 +407,7 @@ namespace Rod {
 			entity.GetComponent<CameraComponent>().Camera.SetPerspectiveVerticalFOV(value);
 	}
 
-	auto RD_CDECL ScriptGlue::CameraGetPerspectiveNearClip(uint64_t entityID) -> float
+	auto ScriptGlue::CameraGetPerspectiveNearClip(uint64_t entityID) -> float
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -401,7 +418,7 @@ namespace Rod {
 				   : 0.0f;
 	}
 
-	void RD_CDECL ScriptGlue::CameraSetPerspectiveNearClip(uint64_t entityID, float value)
+	void ScriptGlue::CameraSetPerspectiveNearClip(uint64_t entityID, float value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -411,7 +428,7 @@ namespace Rod {
 			entity.GetComponent<CameraComponent>().Camera.SetPerspectiveNearClip(value);
 	}
 
-	auto RD_CDECL ScriptGlue::CameraGetPerspectiveFarClip(uint64_t entityID) -> float
+	auto ScriptGlue::CameraGetPerspectiveFarClip(uint64_t entityID) -> float
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -422,7 +439,7 @@ namespace Rod {
 				   : 0.0f;
 	}
 
-	void RD_CDECL ScriptGlue::CameraSetPerspectiveFarClip(uint64_t entityID, float value)
+	void ScriptGlue::CameraSetPerspectiveFarClip(uint64_t entityID, float value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -432,7 +449,7 @@ namespace Rod {
 			entity.GetComponent<CameraComponent>().Camera.SetPerspectiveFarClip(value);
 	}
 
-	auto RD_CDECL ScriptGlue::CameraGetOrthographicSize(uint64_t entityID) -> float
+	auto ScriptGlue::CameraGetOrthographicSize(uint64_t entityID) -> float
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -443,7 +460,7 @@ namespace Rod {
 				   : 0.0f;
 	}
 
-	void RD_CDECL ScriptGlue::CameraSetOrthographicSize(uint64_t entityID, float value)
+	void ScriptGlue::CameraSetOrthographicSize(uint64_t entityID, float value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -453,7 +470,7 @@ namespace Rod {
 			entity.GetComponent<CameraComponent>().Camera.SetOrthographicSize(value);
 	}
 
-	auto RD_CDECL ScriptGlue::CameraGetOrthographicNearClip(uint64_t entityID) -> float
+	auto ScriptGlue::CameraGetOrthographicNearClip(uint64_t entityID) -> float
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -464,7 +481,7 @@ namespace Rod {
 				   : 0.0f;
 	}
 
-	void RD_CDECL ScriptGlue::CameraSetOrthographicNearClip(uint64_t entityID, float value)
+	void ScriptGlue::CameraSetOrthographicNearClip(uint64_t entityID, float value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -474,7 +491,7 @@ namespace Rod {
 			entity.GetComponent<CameraComponent>().Camera.SetOrthographicNearClip(value);
 	}
 
-	auto RD_CDECL ScriptGlue::CameraGetOrthographicFarClip(uint64_t entityID) -> float
+	auto ScriptGlue::CameraGetOrthographicFarClip(uint64_t entityID) -> float
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -485,7 +502,7 @@ namespace Rod {
 				   : 0.0f;
 	}
 
-	void RD_CDECL ScriptGlue::CameraSetOrthographicFarClip(uint64_t entityID, float value)
+	void ScriptGlue::CameraSetOrthographicFarClip(uint64_t entityID, float value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -495,7 +512,7 @@ namespace Rod {
 			entity.GetComponent<CameraComponent>().Camera.SetOrthographicFarClip(value);
 	}
 
-	auto RD_CDECL ScriptGlue::TransformGetTranslation(uint64_t entityID) -> ScriptGlue::ScriptVec3
+	auto ScriptGlue::TransformGetTranslation(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -506,7 +523,7 @@ namespace Rod {
 				   : ScriptVec3{};
 	}
 
-	void RD_CDECL ScriptGlue::TransformSetTranslation(uint64_t entityID, ScriptVec3 value)
+	void ScriptGlue::TransformSetTranslation(uint64_t entityID, ScriptVec3 value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -516,7 +533,7 @@ namespace Rod {
 			entity.GetComponent<TransformComponent>().Translation = ToGLM(value);
 	}
 
-	auto RD_CDECL ScriptGlue::TransformGetRotation(uint64_t entityID) -> ScriptGlue::ScriptVec3
+	auto ScriptGlue::TransformGetRotation(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -527,7 +544,7 @@ namespace Rod {
 				   : ScriptVec3{};
 	}
 
-	void RD_CDECL ScriptGlue::TransformSetRotation(uint64_t entityID, ScriptVec3 value)
+	void ScriptGlue::TransformSetRotation(uint64_t entityID, ScriptVec3 value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -537,7 +554,7 @@ namespace Rod {
 			entity.GetComponent<TransformComponent>().Rotation = ToGLM(value);
 	}
 
-	auto RD_CDECL ScriptGlue::TransformGetScale(uint64_t entityID) -> ScriptGlue::ScriptVec3
+	auto ScriptGlue::TransformGetScale(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -548,7 +565,7 @@ namespace Rod {
 				   : ScriptVec3{.X = 1.0f, .Y = 1.0f, .Z = 1.0f};
 	}
 
-	void RD_CDECL ScriptGlue::TransformSetScale(uint64_t entityID, ScriptVec3 value)
+	void ScriptGlue::TransformSetScale(uint64_t entityID, ScriptVec3 value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -558,7 +575,7 @@ namespace Rod {
 			entity.GetComponent<TransformComponent>().Scale = ToGLM(value);
 	}
 
-	auto RD_CDECL ScriptGlue::SpriteRendererGetColor(uint64_t entityID) -> ScriptGlue::ScriptVec4
+	auto ScriptGlue::SpriteRendererGetColor(uint64_t entityID) -> ScriptGlue::ScriptVec4
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -569,7 +586,7 @@ namespace Rod {
 				   : ScriptVec4{.X = 1.0f, .Y = 1.0f, .Z = 1.0f, .W = 1.0f};
 	}
 
-	void RD_CDECL ScriptGlue::SpriteRendererSetColor(uint64_t entityID, ScriptVec4 value)
+	void ScriptGlue::SpriteRendererSetColor(uint64_t entityID, ScriptVec4 value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -579,7 +596,7 @@ namespace Rod {
 			entity.GetComponent<SpriteRendererComponent>().Color = ToGLM(value);
 	}
 
-	auto RD_CDECL ScriptGlue::SpriteRendererGetTilingFactor(uint64_t entityID) -> float
+	auto ScriptGlue::SpriteRendererGetTilingFactor(uint64_t entityID) -> float
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -590,7 +607,7 @@ namespace Rod {
 				   : 1.0f;
 	}
 
-	void RD_CDECL ScriptGlue::SpriteRendererSetTilingFactor(uint64_t entityID, float value)
+	void ScriptGlue::SpriteRendererSetTilingFactor(uint64_t entityID, float value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -600,7 +617,7 @@ namespace Rod {
 			entity.GetComponent<SpriteRendererComponent>().TilingFactor = value;
 	}
 
-	auto RD_CDECL ScriptGlue::SpriteRendererGetTexturePath(uint64_t entityID) -> void*
+	auto ScriptGlue::SpriteRendererGetTexturePath(uint64_t entityID) -> void*
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -612,7 +629,7 @@ namespace Rod {
 		return AllocateString(entity.GetComponent<SpriteRendererComponent>().Texture->GetPath());
 	}
 
-	void RD_CDECL ScriptGlue::SpriteRendererSetTexturePath(uint64_t entityID, const char* path)
+	void ScriptGlue::SpriteRendererSetTexturePath(uint64_t entityID, const char* path)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -627,20 +644,10 @@ namespace Rod {
 			return;
 		}
 
-		if (const auto device = ScriptEngine::GetRenderDevice())
-		{
-			try
-			{
-				sprite.Texture = device->LoadTexture2D(path);
-			}
-			catch (const std::runtime_error& exception)
-			{
-				Log::Core().error("{}", exception.what());
-			}
-		}
+		sprite.Texture = m_Device.LoadTexture2D(path);
 	}
 
-	auto RD_CDECL ScriptGlue::MeshGetPath(uint64_t entityID) -> void*
+	auto ScriptGlue::MeshGetPath(uint64_t entityID) -> void*
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -651,7 +658,7 @@ namespace Rod {
 		return AllocateString(entity.GetComponent<MeshComponent>().Mesh->GetPath());
 	}
 
-	void RD_CDECL ScriptGlue::MeshSetPath(uint64_t entityID, const char* path)
+	void ScriptGlue::MeshSetPath(uint64_t entityID, const char* path)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -665,18 +672,10 @@ namespace Rod {
 			mesh.SetMesh(nullptr);
 			return;
 		}
-		try
-		{
-			if (const auto device = ScriptEngine::GetRenderDevice())
-				mesh.SetMesh(CreateRef<Mesh>(*device, path));
-		}
-		catch (const std::runtime_error& exception)
-		{
-			Log::Core().error("{}", exception.what());
-		}
+		mesh.SetMesh(CreateRef<Mesh>(m_Device, path));
 	}
 
-	auto RD_CDECL ScriptGlue::MeshGetAlbedo(uint64_t entityID) -> ScriptGlue::ScriptVec4
+	auto ScriptGlue::MeshGetAlbedo(uint64_t entityID) -> ScriptGlue::ScriptVec4
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -687,7 +686,7 @@ namespace Rod {
 		return ToScript(entity.GetComponent<MeshComponent>().Material.GetAlbedo());
 	}
 
-	void RD_CDECL ScriptGlue::MeshSetAlbedo(uint64_t entityID, ScriptVec4 value)
+	void ScriptGlue::MeshSetAlbedo(uint64_t entityID, ScriptVec4 value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -697,7 +696,7 @@ namespace Rod {
 			entity.GetComponent<MeshComponent>().Material.SetAlbedo(ToGLM(value));
 	}
 
-	auto RD_CDECL ScriptGlue::MeshGetEmissive(uint64_t entityID) -> ScriptGlue::ScriptVec3
+	auto ScriptGlue::MeshGetEmissive(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -708,7 +707,7 @@ namespace Rod {
 		return ToScript(entity.GetComponent<MeshComponent>().Material.GetEmissive());
 	}
 
-	void RD_CDECL ScriptGlue::MeshSetEmissive(uint64_t entityID, ScriptVec3 value)
+	void ScriptGlue::MeshSetEmissive(uint64_t entityID, ScriptVec3 value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -718,7 +717,7 @@ namespace Rod {
 			entity.GetComponent<MeshComponent>().Material.SetEmissive(ToGLM(value));
 	}
 
-	auto RD_CDECL ScriptGlue::MeshGetRoughness(uint64_t entityID) -> float
+	auto ScriptGlue::MeshGetRoughness(uint64_t entityID) -> float
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -729,7 +728,7 @@ namespace Rod {
 				   : 1.0f;
 	}
 
-	void RD_CDECL ScriptGlue::MeshSetRoughness(uint64_t entityID, float value)
+	void ScriptGlue::MeshSetRoughness(uint64_t entityID, float value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -739,7 +738,7 @@ namespace Rod {
 			entity.GetComponent<MeshComponent>().Material.SetRoughness(value);
 	}
 
-	auto RD_CDECL ScriptGlue::MeshGetMetallic(uint64_t entityID) -> float
+	auto ScriptGlue::MeshGetMetallic(uint64_t entityID) -> float
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -750,7 +749,7 @@ namespace Rod {
 				   : 0.0f;
 	}
 
-	void RD_CDECL ScriptGlue::MeshSetMetallic(uint64_t entityID, float value)
+	void ScriptGlue::MeshSetMetallic(uint64_t entityID, float value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -760,7 +759,7 @@ namespace Rod {
 			entity.GetComponent<MeshComponent>().Material.SetMetallic(value);
 	}
 
-	auto RD_CDECL ScriptGlue::DirectionalLightGetDirection(uint64_t entityID) -> ScriptGlue::ScriptVec3
+	auto ScriptGlue::DirectionalLightGetDirection(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -771,7 +770,7 @@ namespace Rod {
 				   : ScriptVec3{};
 	}
 
-	void RD_CDECL ScriptGlue::DirectionalLightSetDirection(uint64_t entityID, ScriptVec3 value)
+	void ScriptGlue::DirectionalLightSetDirection(uint64_t entityID, ScriptVec3 value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -781,7 +780,7 @@ namespace Rod {
 			entity.GetComponent<DirectionalLightComponent>().Direction = glm::normalize(ToGLM(value));
 	}
 
-	auto RD_CDECL ScriptGlue::DirectionalLightGetColor(uint64_t entityID) -> ScriptGlue::ScriptVec3
+	auto ScriptGlue::DirectionalLightGetColor(uint64_t entityID) -> ScriptGlue::ScriptVec3
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -792,7 +791,7 @@ namespace Rod {
 				   : ScriptVec3{.X = 1.0f, .Y = 1.0f, .Z = 1.0f};
 	}
 
-	void RD_CDECL ScriptGlue::DirectionalLightSetColor(uint64_t entityID, ScriptVec3 value)
+	void ScriptGlue::DirectionalLightSetColor(uint64_t entityID, ScriptVec3 value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -802,7 +801,7 @@ namespace Rod {
 			entity.GetComponent<DirectionalLightComponent>().Color = ToGLM(value);
 	}
 
-	auto RD_CDECL ScriptGlue::DirectionalLightGetIntensity(uint64_t entityID) -> float
+	auto ScriptGlue::DirectionalLightGetIntensity(uint64_t entityID) -> float
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -813,7 +812,7 @@ namespace Rod {
 				   : 1.0f;
 	}
 
-	void RD_CDECL ScriptGlue::DirectionalLightSetIntensity(uint64_t entityID, float value)
+	void ScriptGlue::DirectionalLightSetIntensity(uint64_t entityID, float value)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -823,7 +822,7 @@ namespace Rod {
 			entity.GetComponent<DirectionalLightComponent>().Intensity = value;
 	}
 
-	auto RD_CDECL ScriptGlue::ScriptGetClassName(uint64_t entityID) -> void*
+	auto ScriptGlue::ScriptGetClassName(uint64_t entityID) -> void*
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -834,7 +833,7 @@ namespace Rod {
 		return AllocateString(entity.GetComponent<ScriptComponent>().ClassName);
 	}
 
-	void RD_CDECL ScriptGlue::ScriptSetClassName(uint64_t entityID, const char* className)
+	void ScriptGlue::ScriptSetClassName(uint64_t entityID, const char* className)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
@@ -844,82 +843,72 @@ namespace Rod {
 			entity.GetComponent<ScriptComponent>().ClassName = className ? className : "";
 	}
 
-	void ScriptGlue::SetSceneContext(std::optional<Scene&> scene) noexcept
-	{
-		s_SceneContext = scene;
-	}
-
-	void ScriptGlue::SetInputContext(std::optional<const InputState&> input) noexcept
-	{
-		s_InputContext = input;
-	}
-
 	auto ScriptGlue::GetNativeCalls() -> std::vector<NativeCall>
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
 
 		return {
-		    MakeNativeCall("Log.Message", LogMessage),
-		    MakeNativeCall("Input.IsKeyPressed", InputIsKeyPressed),
-		    MakeNativeCall("Input.IsMouseButtonPressed", InputIsMouseButtonPressed),
-		    MakeNativeCall("Input.GetMousePosition", InputGetMousePosition),
-		    MakeNativeCall("Entity.Create", EntityCreate),
-		    MakeNativeCall("Entity.Destroy", EntityDestroy),
-		    MakeNativeCall("Entity.FindByName", EntityFindByName),
-		    MakeNativeCall("Entity.GetName", EntityGetName),
-		    MakeNativeCall("Entity.SetName", EntitySetName),
-		    MakeNativeCall("Entity.HasComponent", EntityHasComponent),
-		    MakeNativeCall("Entity.AddComponent", EntityAddComponent),
-		    MakeNativeCall("Entity.RemoveComponent", EntityRemoveComponent),
-		    MakeNativeCall("Camera.GetPrimary", CameraGetPrimary),
-		    MakeNativeCall("Camera.SetPrimary", CameraSetPrimary),
-		    MakeNativeCall("Camera.GetFixedAspectRatio", CameraGetFixedAspectRatio),
-		    MakeNativeCall("Camera.SetFixedAspectRatio", CameraSetFixedAspectRatio),
-		    MakeNativeCall("Camera.GetProjectionType", CameraGetProjectionType),
-		    MakeNativeCall("Camera.SetProjectionType", CameraSetProjectionType),
-		    MakeNativeCall("Camera.GetPerspectiveVerticalFOV", CameraGetPerspectiveVerticalFOV),
-		    MakeNativeCall("Camera.SetPerspectiveVerticalFOV", CameraSetPerspectiveVerticalFOV),
-		    MakeNativeCall("Camera.GetPerspectiveNearClip", CameraGetPerspectiveNearClip),
-		    MakeNativeCall("Camera.SetPerspectiveNearClip", CameraSetPerspectiveNearClip),
-		    MakeNativeCall("Camera.GetPerspectiveFarClip", CameraGetPerspectiveFarClip),
-		    MakeNativeCall("Camera.SetPerspectiveFarClip", CameraSetPerspectiveFarClip),
-		    MakeNativeCall("Camera.GetOrthographicSize", CameraGetOrthographicSize),
-		    MakeNativeCall("Camera.SetOrthographicSize", CameraSetOrthographicSize),
-		    MakeNativeCall("Camera.GetOrthographicNearClip", CameraGetOrthographicNearClip),
-		    MakeNativeCall("Camera.SetOrthographicNearClip", CameraSetOrthographicNearClip),
-		    MakeNativeCall("Camera.GetOrthographicFarClip", CameraGetOrthographicFarClip),
-		    MakeNativeCall("Camera.SetOrthographicFarClip", CameraSetOrthographicFarClip),
-		    MakeNativeCall("Transform.GetTranslation", TransformGetTranslation),
-		    MakeNativeCall("Transform.SetTranslation", TransformSetTranslation),
-		    MakeNativeCall("Transform.GetRotation", TransformGetRotation),
-		    MakeNativeCall("Transform.SetRotation", TransformSetRotation),
-		    MakeNativeCall("Transform.GetScale", TransformGetScale),
-		    MakeNativeCall("Transform.SetScale", TransformSetScale),
-		    MakeNativeCall("SpriteRenderer.GetColor", SpriteRendererGetColor),
-		    MakeNativeCall("SpriteRenderer.SetColor", SpriteRendererSetColor),
-		    MakeNativeCall("SpriteRenderer.GetTilingFactor", SpriteRendererGetTilingFactor),
-		    MakeNativeCall("SpriteRenderer.SetTilingFactor", SpriteRendererSetTilingFactor),
-		    MakeNativeCall("SpriteRenderer.GetTexturePath", SpriteRendererGetTexturePath),
-		    MakeNativeCall("SpriteRenderer.SetTexturePath", SpriteRendererSetTexturePath),
-		    MakeNativeCall("Mesh.GetPath", MeshGetPath),
-		    MakeNativeCall("Mesh.SetPath", MeshSetPath),
-		    MakeNativeCall("Mesh.GetAlbedo", MeshGetAlbedo),
-		    MakeNativeCall("Mesh.SetAlbedo", MeshSetAlbedo),
-		    MakeNativeCall("Mesh.GetEmissive", MeshGetEmissive),
-		    MakeNativeCall("Mesh.SetEmissive", MeshSetEmissive),
-		    MakeNativeCall("Mesh.GetRoughness", MeshGetRoughness),
-		    MakeNativeCall("Mesh.SetRoughness", MeshSetRoughness),
-		    MakeNativeCall("Mesh.GetMetallic", MeshGetMetallic),
-		    MakeNativeCall("Mesh.SetMetallic", MeshSetMetallic),
-		    MakeNativeCall("DirectionalLight.GetDirection", DirectionalLightGetDirection),
-		    MakeNativeCall("DirectionalLight.SetDirection", DirectionalLightSetDirection),
-		    MakeNativeCall("DirectionalLight.GetColor", DirectionalLightGetColor),
-		    MakeNativeCall("DirectionalLight.SetColor", DirectionalLightSetColor),
-		    MakeNativeCall("DirectionalLight.GetIntensity", DirectionalLightGetIntensity),
-		    MakeNativeCall("DirectionalLight.SetIntensity", DirectionalLightSetIntensity),
-		    MakeNativeCall("Script.GetClassName", ScriptGetClassName),
-		    MakeNativeCall("Script.SetClassName", ScriptSetClassName),
+		    MakeNativeCall<&ScriptGlue::LogMessage>("Log.Message"),
+		    MakeNativeCall<&ScriptGlue::InputIsKeyPressed>("Input.IsKeyPressed"),
+		    MakeNativeCall<&ScriptGlue::InputIsMouseButtonPressed>("Input.IsMouseButtonPressed"),
+		    MakeNativeCall<&ScriptGlue::InputGetMousePosition>("Input.GetMousePosition"),
+		    MakeNativeCall<&ScriptGlue::EntityCreate>("Entity.Create"),
+		    MakeNativeCall<&ScriptGlue::EntityDestroy>("Entity.Destroy"),
+		    MakeNativeCall<&ScriptGlue::EntityFindByName>("Entity.FindByName"),
+		    MakeNativeCall<&ScriptGlue::EntityGetName>("Entity.GetName"),
+		    MakeNativeCall<&ScriptGlue::EntitySetName>("Entity.SetName"),
+		    MakeNativeCall<&ScriptGlue::EntityHasComponent>("Entity.HasComponent"),
+		    MakeNativeCall<&ScriptGlue::EntityAddComponent>("Entity.AddComponent"),
+		    MakeNativeCall<&ScriptGlue::EntityRemoveComponent>("Entity.RemoveComponent"),
+		    MakeNativeCall<&ScriptGlue::CameraGetPrimary>("Camera.GetPrimary"),
+		    MakeNativeCall<&ScriptGlue::CameraSetPrimary>("Camera.SetPrimary"),
+		    MakeNativeCall<&ScriptGlue::CameraGetFixedAspectRatio>("Camera.GetFixedAspectRatio"),
+		    MakeNativeCall<&ScriptGlue::CameraSetFixedAspectRatio>("Camera.SetFixedAspectRatio"),
+		    MakeNativeCall<&ScriptGlue::CameraGetProjectionType>("Camera.GetProjectionType"),
+		    MakeNativeCall<&ScriptGlue::CameraSetProjectionType>("Camera.SetProjectionType"),
+		    MakeNativeCall<&ScriptGlue::CameraGetPerspectiveVerticalFOV>("Camera.GetPerspectiveVerticalFOV"),
+		    MakeNativeCall<&ScriptGlue::CameraSetPerspectiveVerticalFOV>("Camera.SetPerspectiveVerticalFOV"),
+		    MakeNativeCall<&ScriptGlue::CameraGetPerspectiveNearClip>("Camera.GetPerspectiveNearClip"),
+		    MakeNativeCall<&ScriptGlue::CameraSetPerspectiveNearClip>("Camera.SetPerspectiveNearClip"),
+		    MakeNativeCall<&ScriptGlue::CameraGetPerspectiveFarClip>("Camera.GetPerspectiveFarClip"),
+		    MakeNativeCall<&ScriptGlue::CameraSetPerspectiveFarClip>("Camera.SetPerspectiveFarClip"),
+		    MakeNativeCall<&ScriptGlue::CameraGetOrthographicSize>("Camera.GetOrthographicSize"),
+		    MakeNativeCall<&ScriptGlue::CameraSetOrthographicSize>("Camera.SetOrthographicSize"),
+		    MakeNativeCall<&ScriptGlue::CameraGetOrthographicNearClip>("Camera.GetOrthographicNearClip"),
+		    MakeNativeCall<&ScriptGlue::CameraSetOrthographicNearClip>("Camera.SetOrthographicNearClip"),
+		    MakeNativeCall<&ScriptGlue::CameraGetOrthographicFarClip>("Camera.GetOrthographicFarClip"),
+		    MakeNativeCall<&ScriptGlue::CameraSetOrthographicFarClip>("Camera.SetOrthographicFarClip"),
+		    MakeNativeCall<&ScriptGlue::TransformGetTranslation>("Transform.GetTranslation"),
+		    MakeNativeCall<&ScriptGlue::TransformSetTranslation>("Transform.SetTranslation"),
+		    MakeNativeCall<&ScriptGlue::TransformGetRotation>("Transform.GetRotation"),
+		    MakeNativeCall<&ScriptGlue::TransformSetRotation>("Transform.SetRotation"),
+		    MakeNativeCall<&ScriptGlue::TransformGetScale>("Transform.GetScale"),
+		    MakeNativeCall<&ScriptGlue::TransformSetScale>("Transform.SetScale"),
+		    MakeNativeCall<&ScriptGlue::SpriteRendererGetColor>("SpriteRenderer.GetColor"),
+		    MakeNativeCall<&ScriptGlue::SpriteRendererSetColor>("SpriteRenderer.SetColor"),
+		    MakeNativeCall<&ScriptGlue::SpriteRendererGetTilingFactor>("SpriteRenderer.GetTilingFactor"),
+		    MakeNativeCall<&ScriptGlue::SpriteRendererSetTilingFactor>("SpriteRenderer.SetTilingFactor"),
+		    MakeNativeCall<&ScriptGlue::SpriteRendererGetTexturePath>("SpriteRenderer.GetTexturePath"),
+		    MakeNativeCall<&ScriptGlue::SpriteRendererSetTexturePath>("SpriteRenderer.SetTexturePath"),
+		    MakeNativeCall<&ScriptGlue::MeshGetPath>("Mesh.GetPath"),
+		    MakeNativeCall<&ScriptGlue::MeshSetPath>("Mesh.SetPath"),
+		    MakeNativeCall<&ScriptGlue::MeshGetAlbedo>("Mesh.GetAlbedo"),
+		    MakeNativeCall<&ScriptGlue::MeshSetAlbedo>("Mesh.SetAlbedo"),
+		    MakeNativeCall<&ScriptGlue::MeshGetEmissive>("Mesh.GetEmissive"),
+		    MakeNativeCall<&ScriptGlue::MeshSetEmissive>("Mesh.SetEmissive"),
+		    MakeNativeCall<&ScriptGlue::MeshGetRoughness>("Mesh.GetRoughness"),
+		    MakeNativeCall<&ScriptGlue::MeshSetRoughness>("Mesh.SetRoughness"),
+		    MakeNativeCall<&ScriptGlue::MeshGetMetallic>("Mesh.GetMetallic"),
+		    MakeNativeCall<&ScriptGlue::MeshSetMetallic>("Mesh.SetMetallic"),
+		    MakeNativeCall<&ScriptGlue::DirectionalLightGetDirection>("DirectionalLight.GetDirection"),
+		    MakeNativeCall<&ScriptGlue::DirectionalLightSetDirection>("DirectionalLight.SetDirection"),
+		    MakeNativeCall<&ScriptGlue::DirectionalLightGetColor>("DirectionalLight.GetColor"),
+		    MakeNativeCall<&ScriptGlue::DirectionalLightSetColor>("DirectionalLight.SetColor"),
+		    MakeNativeCall<&ScriptGlue::DirectionalLightGetIntensity>("DirectionalLight.GetIntensity"),
+		    MakeNativeCall<&ScriptGlue::DirectionalLightSetIntensity>("DirectionalLight.SetIntensity"),
+		    MakeNativeCall<&ScriptGlue::ScriptGetClassName>("Script.GetClassName"),
+		    MakeNativeCall<&ScriptGlue::ScriptSetClassName>("Script.SetClassName"),
 		};
 	}
 }

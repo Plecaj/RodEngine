@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Rod.ScriptCore">
+      <HintPath>@ROD_SCRIPT_CORE_OUTPUT_DIR@/Rod.ScriptCore.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

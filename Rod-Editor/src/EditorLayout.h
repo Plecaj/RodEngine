@@ -19,6 +19,7 @@ namespace Rod {
 	class EditorCommands;
 	class EditorSceneManager;
 	class EditorViewport;
+	class ScriptEngine;
 	class Window;
 	struct EditorInteractionState;
 
@@ -31,6 +32,7 @@ namespace Rod {
 		    EditorViewport& viewport,
 		    EditorCommands& commands,
 		    EditorInteractionState& interaction,
+		    ScriptEngine& scripts,
 		    const Window& window,
 		    const RenderDevice& device,
 		    std::function<void()> requestClose);

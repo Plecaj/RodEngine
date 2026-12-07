@@ -11,6 +11,7 @@
 namespace Rod {
 
 	class RenderDevice;
+	class ScriptEngine;
 
 	class SceneHierarchyPanel
 	{
@@ -18,7 +19,8 @@ namespace Rod {
 		SceneHierarchyPanel(
 		    std::filesystem::path assetsPath,
 		    EditorInteractionState& interaction,
-		    const RenderDevice& device) noexcept;
+		    const RenderDevice& device,
+		    ScriptEngine& scripts) noexcept;
 
 		void OnImGuiRender(Scene& scene) const;
 
@@ -66,9 +68,8 @@ namespace Rod {
 		static auto VecToFieldValue(const Vector& value) -> std::string;
 		template <typename Vector>
 		static auto FieldValueToVector(const std::string& value) -> Vector;
-		static void SyncScriptFields(ScriptComponent& component);
-		static void PushRuntimeScriptField(Entity entity, const std::string& fieldName);
-		static void DrawScriptClassSelector(ScriptComponent& component);
+		void SyncScriptFields(ScriptComponent& component) const;
+		void DrawScriptClassSelector(ScriptComponent& component) const;
 		static auto DrawFloatingScriptField(const std::string& name, ScriptFieldInstance& field) -> bool;
 		static auto DrawBooleanScriptField(const std::string& name, ScriptFieldInstance& field) -> bool;
 		static auto DrawIntegerScriptField(const std::string& name, ScriptFieldInstance& field) -> bool;
@@ -92,7 +93,7 @@ namespace Rod {
 		void DrawSpriteRendererComponent(Entity entity) const;
 		void DrawMeshComponent(Entity entity) const;
 		static void DrawDirectionalLightComponent(Entity entity);
-		static void DrawScriptComponent(Entity entity);
+		void DrawScriptComponent(Entity entity) const;
 
 		void DrawComponents(Scene& scene, Entity entity) const;
 
@@ -100,6 +101,7 @@ namespace Rod {
 		std::filesystem::path m_AssetsPath;
 		EditorInteractionState& m_Interaction;
 		const RenderDevice& m_Device;
+		ScriptEngine& m_Scripts;
 	};
 
 }

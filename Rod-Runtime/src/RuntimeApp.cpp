@@ -20,39 +20,20 @@ namespace Rod {
 	    DesktopHost& host,
 	    const RenderDevice& device,
 	    SceneRenderer& renderer)
-	    : m_Host(host), m_Device(device), m_Renderer(renderer)
+	    : m_Host(host), m_Device(device), m_Renderer(renderer),
+	      m_Scripts(project, host.GetInput(), device, ScriptEngine::Mode::Runtime)
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
 
-		try
+		if (!LoadScene(project))
 		{
-			ScriptEngine::Init(project, host.GetInput(), device, ScriptEngine::Mode::Runtime);
-			if (!LoadScene(project))
-			{
-				host.RequestClose();
-				return;
-			}
-
-			Resize(host.GetWindow().GetFramebufferSize());
-			ScriptEngine::OnRuntimeStart(m_Scene);
-			m_Running = true;
+			host.RequestClose();
+			return;
 		}
-		catch (...)
-		{
-			ScriptEngine::Shutdown();
-			throw;
-		}
-	}
 
-	RuntimeApp::~RuntimeApp()
-	{
-		static constexpr auto profileLocation = ::Rod::Profiling::Location();
-		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
-
-		if (m_Running)
-			ScriptEngine::OnRuntimeStop();
-		ScriptEngine::Shutdown();
+		Resize(host.GetWindow().GetFramebufferSize());
+		m_Scripts.Start(m_Scene);
 	}
 
 	auto RuntimeApp::LoadScene(const Project& project) -> bool
@@ -99,7 +80,7 @@ namespace Rod {
 			Resize(frame.Framebuffer);
 
 		m_Device.Clear(s_ClearColor);
-		ScriptEngine::OnRuntimeUpdate(frame.Delta);
+		m_Scripts.Update(frame.Delta);
 		m_Renderer.RenderRuntime(m_Scene);
 		return true;
 	}

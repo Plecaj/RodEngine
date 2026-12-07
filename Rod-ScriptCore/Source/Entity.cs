@@ -13,33 +13,33 @@ public readonly struct Entity
 
     public string Name
     {
-        get => NativeApi.EntityGetName(ID);
-        set => NativeApi.EntitySetName(ID, value);
+        get => NativeApi.Current.EntityGetName(ID);
+        set => NativeApi.Current.EntitySetName(ID, value);
     }
 
     public void SetName(string name)
     {
-        NativeApi.EntitySetName(ID, name);
+        NativeApi.Current.EntitySetName(ID, name);
     }
 
     public static Entity Create(string name = "Entity")
     {
-        return new Entity(NativeApi.EntityCreate(name));
+        return new Entity(NativeApi.Current.EntityCreate(name));
     }
 
     public static Entity FindByName(string name)
     {
-        return new Entity(NativeApi.EntityFindByName(name));
+        return new Entity(NativeApi.Current.EntityFindByName(name));
     }
 
     public bool HasComponent<T>() where T : Component, new()
     {
-        return NativeApi.EntityHasComponent(ID, ComponentRegistry.GetComponentType<T>());
+        return NativeApi.Current.EntityHasComponent(ID, ComponentRegistry.GetComponentType<T>());
     }
 
     public T AddComponent<T>() where T : Component, new()
     {
-        NativeApi.EntityAddComponent(ID, ComponentRegistry.GetComponentType<T>());
+        NativeApi.Current.EntityAddComponent(ID, ComponentRegistry.GetComponentType<T>());
         return GetComponent<T>();
     }
 
@@ -50,7 +50,7 @@ public readonly struct Entity
 
     public void RemoveComponent<T>() where T : Component, new()
     {
-        NativeApi.EntityRemoveComponent(ID, ComponentRegistry.GetComponentType<T>());
+        NativeApi.Current.EntityRemoveComponent(ID, ComponentRegistry.GetComponentType<T>());
     }
 
     public bool IsValid => ID != 0;

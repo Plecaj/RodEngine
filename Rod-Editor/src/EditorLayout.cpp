@@ -22,12 +22,13 @@ namespace Rod {
 	    EditorViewport& viewport,
 	    EditorCommands& commands,
 	    EditorInteractionState& interaction,
+	    ScriptEngine& scripts,
 	    const Window& window,
 	    const RenderDevice& device,
 	    std::function<void()> requestClose)
 	    : m_Project(project), m_Scenes(scenes), m_Viewport(viewport), m_Commands(commands), m_Interaction(interaction),
 	      m_TitlebarPanel(commands, window, device, std::move(requestClose)),
-	      m_SceneHierarchyPanel(project.GetAssetsPath(), interaction, device),
+	      m_SceneHierarchyPanel(project.GetAssetsPath(), interaction, device, scripts),
 	      m_ContentBrowserPanel(project.GetAssetsPath(), device), m_ToolbarPanel(device)
 	{}
 

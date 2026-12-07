@@ -99,8 +99,9 @@ namespace Rod {
 	SceneHierarchyPanel::SceneHierarchyPanel(
 	    std::filesystem::path assetsPath,
 	    EditorInteractionState& interaction,
-	    const RenderDevice& device) noexcept
-	    : m_AssetsPath(std::move(assetsPath)), m_Interaction(interaction), m_Device(device)
+	    const RenderDevice& device,
+	    ScriptEngine& scripts) noexcept
+	    : m_AssetsPath(std::move(assetsPath)), m_Interaction(interaction), m_Device(device), m_Scripts(scripts)
 	{}
 
 	void SceneHierarchyPanel::OnImGuiRender(Scene& scene) const
@@ -640,12 +641,12 @@ namespace Rod {
 		return result;
 	}
 
-	void SceneHierarchyPanel::SyncScriptFields(ScriptComponent& component)
+	void SceneHierarchyPanel::SyncScriptFields(ScriptComponent& component) const
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
 
-		const auto scriptClass = ScriptEngine::GetScriptClass(component.ClassName);
+		const auto scriptClass = m_Scripts.FindClass(component.ClassName);
 		if (!scriptClass)
 			return;
 
@@ -661,21 +662,12 @@ namespace Rod {
 		}
 	}
 
-	void SceneHierarchyPanel::PushRuntimeScriptField(Entity entity, const std::string& fieldName)
+	void SceneHierarchyPanel::DrawScriptClassSelector(ScriptComponent& component) const
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
 
-		if (ScriptEngine::IsRuntimeRunning())
-			ScriptEngine::SetRuntimeFieldValue(entity, fieldName);
-	}
-
-	void SceneHierarchyPanel::DrawScriptClassSelector(ScriptComponent& component)
-	{
-		static constexpr auto profileLocation = ::Rod::Profiling::Location();
-		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
-
-		const auto& classes = ScriptEngine::GetScriptClasses();
+		const auto& classes = m_Scripts.GetClasses();
 		const char* currentClass = component.ClassName.empty() ? "None" : component.ClassName.c_str();
 		if (ImGui::BeginCombo("Class", currentClass))
 		{
@@ -807,17 +799,17 @@ namespace Rod {
 		}
 	}
 
-	void SceneHierarchyPanel::DrawScriptComponent(Entity entity)
+	void SceneHierarchyPanel::DrawScriptComponent(Entity entity) const
 	{
 		static constexpr auto profileLocation = ::Rod::Profiling::Location();
 		[[maybe_unused]] const ::Rod::Profiling::CpuZone<profileLocation> profileZone;
 
-		DrawComponent<ScriptComponent>("Script", entity, [entity](auto& component) {
+		DrawComponent<ScriptComponent>("Script", entity, [this, entity](auto& component) {
 			DrawScriptClassSelector(component);
 			for (auto& [name, field] : component.Fields)
 			{
 				if (DrawScriptField(name, field))
-					PushRuntimeScriptField(entity, name);
+					m_Scripts.SetFieldValue(entity, name);
 			}
 		});
 	}

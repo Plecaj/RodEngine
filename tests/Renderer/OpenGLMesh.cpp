@@ -9,6 +9,8 @@
 #include <catch2/generators/catch_generators.hpp>
 #include <glad/glad.h>
 
+// catch2 REQUIRE check cover empty optional
+// NOLINTBEGIN(bugprone-unchecked-optional-access)
 TEST_CASE_METHOD(
     Rod::Tests::OpenGLFixture,
     "Meshes upload vertex positions and normals",
@@ -55,6 +57,7 @@ TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes upload triangle indices", "[
 	vao->Unbind();
 	REQUIRE(glGetError() == GL_NO_ERROR);
 }
+// NOLINTEND(bugprone-unchecked-optional-access)
 
 TEST_CASE_METHOD(Rod::Tests::OpenGLFixture, "Meshes load a glTF material", "[integration][renderer][mesh][opengl]")
 {

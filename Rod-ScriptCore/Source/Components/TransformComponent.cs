@@ -6,19 +6,19 @@ public sealed class TransformComponent : Component
 {
     public Vector3 Translation
     {
-        get => NativeApi.TransformGetTranslation(Entity.ID);
-        set => NativeApi.TransformSetTranslation(Entity.ID, value);
+        get => NativeApi.Current.TransformGetTranslation(Entity.ID);
+        set => NativeApi.Current.TransformSetTranslation(Entity.ID, value);
     }
 
     public Vector3 Rotation
     {
-        get => NativeApi.TransformGetRotation(Entity.ID);
-        set => NativeApi.TransformSetRotation(Entity.ID, value);
+        get => NativeApi.Current.TransformGetRotation(Entity.ID);
+        set => NativeApi.Current.TransformSetRotation(Entity.ID, value);
     }
 
     public Vector3 Scale
     {
-        get => NativeApi.TransformGetScale(Entity.ID);
-        set => NativeApi.TransformSetScale(Entity.ID, value);
+        get => NativeApi.Current.TransformGetScale(Entity.ID);
+        set => NativeApi.Current.TransformSetScale(Entity.ID, value);
     }
 }
